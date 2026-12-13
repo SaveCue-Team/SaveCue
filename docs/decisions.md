@@ -83,7 +83,7 @@ SaveCue/
 
 ---
 
-## 4. Dữ liệu (Chờ duyệt: D)
+## 4. Dữ liệu (Đã chốt)
 
 ### Bảng `bookmark`
 
@@ -169,7 +169,7 @@ export interface BookmarkRepository {
 
 ---
 
-## 6. API contract (Chờ duyệt: D)
+## 6. API contract (Đã chốt)
 
 `POST /metadata`
 

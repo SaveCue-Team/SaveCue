@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../..",
+    "paths": {
+      "*": [
+        "../../api/node_modules/@types/*",
+        "../../api/node_modules/*"
+      ]
+    },
+    "typeRoots": ["../../api/node_modules/@types"]
+  },
+  "include": ["./**/*.ts", "../../api/src/**/*.ts"],
+  "exclude": []
+}
