@@ -1,12 +1,7 @@
-import type { BookmarkSource } from '../types/bookmark';
+import type { BookmarkMetadata } from '../types/bookmark';
 import { normalizeUrl } from '../utils/normalizeUrl';
 
-export type BookmarkMetadata = {
-    url: string;
-    title: string | null;
-    thumbnailUrl: string | null;
-    source: Exclude<BookmarkSource, 'device'>;
-};
+export type { BookmarkMetadata } from '../types/bookmark';
 
 type ErrorCode = 'configuration' | 'http' | 'network' | 'timeout' | 'cancelled' | 'response';
 

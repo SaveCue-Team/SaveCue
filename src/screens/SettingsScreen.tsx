@@ -34,9 +34,9 @@ type BookmarkTagData = {
 type SettingsScreenProps = {
     tags: string[];
     bookmarks: BookmarkTagData[];
-    onAddTag: (name: string) => void;
-    onRenameTag: (oldName: string, newName: string) => void;
-    onRemoveTag: (name: string) => void;
+    onAddTag: (name: string) => Promise<string>;
+    onRenameTag: (oldName: string, newName: string) => Promise<string>;
+    onRemoveTag: (name: string) => Promise<void>;
 };
 
 type SettingsRowProps = {

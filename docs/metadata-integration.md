@@ -1,5 +1,11 @@
 # Metadata and thumbnails
 
+Metadata now flows through `ApiMetadataRepository` and the shared data-source policy.
+See [Data layer](data-layer.md) for API-first/mock-only/API-only modes and explicit fallback.
+Mock metadata never pretends to extract a title. When metadata fails or omits title, a
+blank title can use a meaningful decoded URL path, explicitly labeled as a fallback.
+Existing nonempty title and other draft fields remain unchanged on failure.
+
 ## Configuration and boundary
 
 Set `EXPO_PUBLIC_METADATA_URL` in `.env.local` to the reachable server **base URL**, without `/metadata`. `.env.example` intentionally contains no server address. Restart/reload Expo after configuration changes. This public variable is bundled into the app; do not put credentials in it. See [Expo environment variables](https://docs.expo.dev/guides/environment-variables/).
@@ -12,7 +18,12 @@ HTTP 400, 422, 429 and 504 have localized messages. Other status codes, configur
 
 Changing the content URL aborts the current request and invalidates its generation. Closing/unmounting cancels too. Even a late response from a transport ignoring cancellation cannot overwrite the new URL's draft. Alias, tags, status and reminder are untouched by metadata updates. A successful nonempty API title replaces the original-title field, not Alias.
 
-There is no mock fallback when configuration or requests fail. The user can supply a title and save locally. Bookmark/tag persistence remains in-memory Home state; this client is not a bookmark storage service. No backend files or contracts were modified.
+API-first can select mock metadata for missing configuration or unavailable service, but
+returns the original failure to the UI. Mock-only explicitly says no metadata request was
+sent. Valid URL bookmarks can save with a meaningful path-derived or manually entered
+title; root URLs without a meaningful path still need manual title entry. Bookmark/tag
+persistence remains in-memory repositories, not the metadata service. No backend files
+or contracts were modified. See [Regression report](mock-metadata-fix.md).
 
 ## URL and thumbnail behavior
 

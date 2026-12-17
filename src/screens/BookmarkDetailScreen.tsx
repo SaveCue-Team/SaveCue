@@ -31,7 +31,7 @@ type BookmarkDetailScreenProps = {
     onBack: () => void;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
-    onOpenSource: (id: string) => void;
+    onOpenSource: (id: string) => Promise<void>;
 };
 
 const SOURCE_LABELS = {
@@ -166,7 +166,7 @@ export default function BookmarkDetailScreen({
             else await Linking.openURL(bookmark.url);
 
             if (bookmark.status === 'UNREAD') {
-                onOpenSource(bookmark.id);
+                await onOpenSource(bookmark.id);
             }
         } catch (error) {
             setContentError(error instanceof Error ? error.message : 'Đường dẫn hoặc file không còn truy cập được trên thiết bị.');

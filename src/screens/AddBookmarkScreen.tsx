@@ -31,8 +31,10 @@ import ReminderEditor from '../components/bookmark/ReminderEditor';
 import LoadingState from '../components/states/LoadingState';
 import ErrorState from '../components/states/ErrorState';
 import { assertBookmarkFileAccessible, pickBookmarkFile } from '../services/bookmarkContent';
-import { fetchMetadata, MetadataApiError } from '../api/metadataApi';
-import { applyBookmarkMetadata, buildBookmark, changeDraftFile, changeDraftUrl, createBookmarkDraft, isValidBookmarkUrl, type BookmarkDraft } from '../utils/bookmarkDraft';
+import { libraryStore } from '../data/libraryStore';
+import { DataError } from '../data/errors';
+import { applyBookmarkMetadata, applyFallbackTitle, buildBookmark, changeDraftFile, changeDraftUrl, createBookmarkDraft, isValidBookmarkUrl, type BookmarkDraft } from '../utils/bookmarkDraft';
+import { getUrlFallbackTitle } from '../utils/bookmarkTitle';
 import { normalizeUrl } from '../utils/normalizeUrl';
 import { formatDate, formatTime, parseReminder } from '../utils/reminder';
 import { getNewTagError } from '../utils/tags';
@@ -45,9 +47,12 @@ type Props = {
     visible: boolean;
     initialData?: AddBookmarkInitialData | null;
     availableTags: string[];
-    onAddTag: (name: string) => void;
+    onAddTag: (name: string) => Promise<string>;
+    isDataLoading?: boolean;
+    dataError?: string;
+    onRetryData?: () => void;
     onClose: () => void;
-    onSave: (bookmark: NewBookmarkData) => void;
+    onSave: (bookmark: NewBookmarkData) => Promise<void>;
 };
 
 const SOURCES = [
@@ -62,7 +67,7 @@ export default function AddBookmarkScreen(props: Props) {
     return props.visible ? <AddBookmarkForm {...props} /> : null;
 }
 
-function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose, onSave }: Props) {
+function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose, onSave, isDataLoading, dataError, onRetryData }: Props) {
     const insets = useSafeAreaInsets();
     const [initialDraft] = useState(() => createBookmarkDraft(initialData));
     const [draft, setDraft] = useState(initialDraft);
@@ -70,6 +75,12 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
     const [error, setError] = useState('');
     const [imageFailed, setImageFailed] = useState(false);
     const [metadataError, setMetadataError] = useState('');
+    const [metadataStatus, setMetadataStatus] = useState<'idle' | 'loading' | 'success' | 'failure'>('idle');
+    const [metadataNotice, setMetadataNotice] = useState('');
+    const [saveError, setSaveError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+    const [isCreatingTag, setIsCreatingTag] = useState(false);
+    const tagSaving = useRef(false);
     const [thumbnailEditorVisible, setThumbnailEditorVisible] = useState(false);
     const [thumbnailInput, setThumbnailInput] = useState(initialDraft.thumbnailUrl);
     const [thumbnailError, setThumbnailError] = useState('');
@@ -92,6 +103,7 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
     const update = (changes: Partial<BookmarkDraft>) => {
         setDraft(current => ({ ...current, ...changes }));
         setError('');
+        setSaveError('');
     };
 
     const close = () => {
@@ -102,6 +114,7 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
     };
 
     const requestClose = () => {
+        if (saving.current || tagSaving.current) return;
         Keyboard.dismiss();
         const changed = JSON.stringify(draft) !== JSON.stringify(initialDraft)
             || newTagName.trim().length > 0
@@ -123,6 +136,10 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
             return;
         }
         const url = normalizeUrl(draft.url);
+        const fallbackTitle = getUrlFallbackTitle(url);
+        const fallbackNotice = !draft.title.trim() && fallbackTitle
+            ? 'Tên dự phòng từ đường dẫn, không phải tiêu đề lấy từ website. Bạn có thể Sửa thông tin.'
+            : 'Bạn vẫn có thể lưu với tiêu đề đã nhập hoặc chọn Sửa thông tin.';
         const request = ++operation.current;
         const controller = new AbortController();
         metadataController.current?.abort();
@@ -131,18 +148,31 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
         setBusy('metadata');
         setError('');
         setMetadataError('');
+        setMetadataStatus('loading');
+        setMetadataNotice('');
         try {
-            const metadata = await fetchMetadata(url, controller.signal);
+            const result = await libraryStore.extractMetadata(url, controller.signal);
             if (request !== operation.current) return;
-            setDraft(current => applyBookmarkMetadata(current, metadata));
-            setImageFailed(false);
-            if (!metadata.title) {
-                setMetadataError('Website chưa cung cấp tiêu đề. Hãy nhập tiêu đề gốc để tiếp tục lưu.');
+            const metadata = result.data;
+            if (result.isUsingMock || !metadata.title) {
+                setMetadataStatus('failure');
+                setMetadataError(result.isUsingMock
+                    ? result.fallbackError?.message ?? 'Chế độ Mock: không gửi yêu cầu lấy metadata tới website.'
+                    : 'Metadata API trả về thành công nhưng thiếu tiêu đề.');
+                setDraft(current => applyFallbackTitle(current));
+                setMetadataNotice(fallbackNotice);
                 setEditingMetadata(true);
+            } else {
+                setDraft(current => applyBookmarkMetadata(current, metadata));
+                setMetadataStatus('success');
+                setImageFailed(false);
             }
         } catch (caught) {
-            if (request !== operation.current || (caught instanceof MetadataApiError && caught.code === 'cancelled')) return;
+            if (request !== operation.current || (caught instanceof DataError && caught.kind === 'cancelled')) return;
             setMetadataError(caught instanceof Error ? caught.message : 'Không thể lấy thông tin liên kết.');
+            setMetadataStatus('failure');
+            setDraft(current => applyFallbackTitle(current));
+            setMetadataNotice(fallbackNotice);
             setEditingMetadata(true);
         } finally {
             if (request === operation.current) setBusy(null);
@@ -160,6 +190,8 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
             if (!file || request !== operation.current) return;
             assertBookmarkFileAccessible(file);
             setDraft(current => changeDraftFile(current, file));
+            setMetadataStatus('idle');
+            setMetadataNotice('');
             setImageFailed(false);
             setEditingMetadata(false);
             setMetadataError('');
@@ -207,23 +239,34 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
 
     const toggleTag = (tag: string) => update({ tags: draft.tags.includes(tag) ? draft.tags.filter(item => item !== tag) : [...draft.tags, tag] });
 
-    const createTag = () => {
+    const createTag = async () => {
+        if (tagSaving.current || saving.current || isDataLoading || dataError) return;
         const validationError = getNewTagError(newTagName, availableTags);
         if (validationError) {
             setTagError(validationError);
             return;
         }
-        const name = newTagName.trim();
-        onAddTag(name);
-        update({ tags: [...draft.tags, name] });
-        setNewTagName('');
-        setTagError('');
-        setTagEditorVisible(false);
-        Keyboard.dismiss();
+        tagSaving.current = true;
+        setIsCreatingTag(true);
+        try {
+            const name = await onAddTag(newTagName.trim());
+            setDraft(current => ({ ...current, tags: [...current.tags, name] }));
+            setNewTagName('');
+            setTagError('');
+            setTagEditorVisible(false);
+            Keyboard.dismiss();
+        } catch (caught) {
+            setTagError(caught instanceof Error ? caught.message : 'Không thể tạo thẻ.');
+        } finally {
+            tagSaving.current = false;
+            setIsCreatingTag(false);
+        }
     };
 
-    const save = () => {
-        if (saving.current || busy) return;
+    const save = async () => {
+        if (saving.current || tagSaving.current || busy || isDataLoading || dataError) return;
+        setSaveError('');
+        setError('');
         try {
             if (draft.file) assertBookmarkFileAccessible(draft.file);
             if (draft.thumbnailFile) assertBookmarkFileAccessible(draft.thumbnailFile);
@@ -233,11 +276,17 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
             }
             const bookmark = buildBookmark(draft);
             saving.current = true;
-            onSave(bookmark);
+            setIsSaving(true);
+            await onSave(bookmark);
             close();
         } catch (caught) {
+            const message = caught instanceof Error ? caught.message : 'Không thể lưu bookmark.';
+            if (saving.current) setSaveError(message);
+            else showError(message);
             saving.current = false;
-            showError(caught instanceof Error ? caught.message : 'Không thể lưu bookmark.');
+        } finally {
+            saving.current = false;
+            setIsSaving(false);
         }
     };
 
@@ -279,6 +328,18 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                             contentContainerStyle={styles.content}
                             keyboardShouldPersistTaps="handled"
                         >
+                            {isDataLoading && (
+                                <LoadingState message="Đang tải dữ liệu…" />
+                            )}
+                            {dataError && (
+                                <ErrorState
+                                    message={dataError}
+                                    onRetry={onRetryData}
+                                />
+                            )}
+                            {isSaving && (
+                                <LoadingState message="Đang lưu bookmark…" />
+                            )}
                             <View style={styles.section}>
                                 <Text style={styles.label}>
                                     Dán liên kết
@@ -301,6 +362,9 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                                                 setDraft(current => changeDraftUrl(current, value));
                                                 setImageFailed(false);
                                                 setMetadataError('');
+                                                setMetadataStatus('idle');
+                                                setMetadataNotice('');
+                                                setSaveError('');
                                                 setError('');
                                             }}
                                         />
@@ -337,13 +401,33 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                                     />
                                 )}
                                 {error !== '' && (
-                                    <ErrorState message={error} />
-                                )}
-                                {metadataError !== '' && (
                                     <ErrorState
+                                        title="Kiểm tra nội dung bookmark"
+                                        message={error}
+                                    />
+                                )}
+                                {saveError !== '' && (
+                                    <ErrorState
+                                        title="Lưu bookmark thất bại"
+                                        message={saveError}
+                                    />
+                                )}
+                                {metadataStatus === 'failure' && metadataError !== '' && (
+                                    <ErrorState
+                                        title="Chưa lấy được tiêu đề từ metadata"
                                         message={metadataError}
                                         onRetry={busy ? undefined : () => void analyzeUrl()}
                                     />
+                                )}
+                                {metadataStatus === 'success' && (
+                                    <Text style={styles.helper}>
+                                        Đã lấy thông tin từ Metadata API.
+                                    </Text>
+                                )}
+                                {metadataNotice !== '' && (
+                                    <Text style={styles.helper}>
+                                        {metadataNotice}
+                                    </Text>
                                 )}
                                 {hasPreview && (
                                     <View style={styles.preview}>
@@ -535,6 +619,7 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                                     <Button
                                         title="+ Thêm thẻ"
                                         variant="secondary"
+                                        disabled={isCreatingTag || isSaving}
                                         onPress={() => setTagEditorVisible(current => !current)}
                                     />
                                 </View>
@@ -544,6 +629,7 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                                             label="Tên thẻ mới"
                                             accessibilityLabel="Tên thẻ mới"
                                             value={newTagName}
+                                            editable={!isCreatingTag}
                                             onChangeText={value => {
                                                 setNewTagName(value);
                                                 setTagError('');
@@ -555,8 +641,12 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                                         <Button
                                             title="Tạo thẻ"
                                             variant="secondary"
+                                            disabled={isCreatingTag || isSaving || isDataLoading}
                                             onPress={createTag}
                                         />
+                                        {isCreatingTag && (
+                                            <LoadingState message="Đang tạo thẻ…" />
+                                        )}
                                     </View>
                                 )}
                             </View>
@@ -639,7 +729,7 @@ function AddBookmarkForm({ initialData = null, availableTags, onAddTag, onClose,
                         <View style={styles.footer}>
                             <Button
                                 title="Lưu Bookmark"
-                                disabled={Boolean(busy) || (!draft.url.trim() && !draft.file)}
+                                disabled={Boolean(busy) || isSaving || isDataLoading || Boolean(dataError) || (!draft.url.trim() && !draft.file)}
                                 onPress={save}
                             />
                         </View>

@@ -1,7 +1,9 @@
-import type { BookmarkCardData } from '../components/bookmark/BookmarkCard';
-import type { AddBookmarkInitialData, BookmarkFile, BookmarkSource, NewBookmarkData } from '../types/bookmark';
-import type { BookmarkMetadata } from '../api/metadataApi';
+import type { AddBookmarkInitialData, BookmarkFile, BookmarkSource, BookmarkStatus, BookmarkMetadata, NewBookmarkData } from '../types/bookmark';
 import { normalizeUrl } from './normalizeUrl';
+import { detectBookmarkSource } from './bookmarkSource';
+import { getUrlFallbackTitle } from './bookmarkTitle';
+
+export { detectBookmarkSource } from './bookmarkSource';
 
 export type BookmarkDraft = {
     url: string;
@@ -13,7 +15,7 @@ export type BookmarkDraft = {
     file: BookmarkFile | null;
     alias: string;
     tags: string[];
-    status: BookmarkCardData['status'];
+    status: BookmarkStatus;
     remindAt: number | null;
 };
 
@@ -42,15 +44,6 @@ export function isValidBookmarkUrl(value: string): boolean {
     }
 }
 
-export function detectBookmarkSource(value: string): Exclude<BookmarkSource, 'device'> {
-    const hostname = new URL(normalizeUrl(value)).hostname.toLowerCase();
-    const matches = (domain: string) => hostname === domain || hostname.endsWith(`.${domain}`);
-    if (matches('youtube.com') || matches('youtu.be')) return 'youtube';
-    if (matches('tiktok.com')) return 'tiktok';
-    if (matches('facebook.com') || matches('fb.watch')) return 'facebook';
-    return 'web';
-}
-
 export function changeDraftUrl(draft: BookmarkDraft, url: string): BookmarkDraft {
     return { ...draft, url, file: null, title: '', thumbnailUrl: draft.thumbnailKind === 'auto' ? '' : draft.thumbnailUrl, source: isValidBookmarkUrl(url) ? detectBookmarkSource(url) : null };
 }
@@ -68,6 +61,12 @@ export function applyBookmarkMetadata(draft: BookmarkDraft, metadata: BookmarkMe
     };
 }
 
+export function applyFallbackTitle(draft: BookmarkDraft): BookmarkDraft {
+    if (draft.file || draft.title.trim()) return draft;
+    const title = getUrlFallbackTitle(draft.url);
+    return title ? { ...draft, title } : draft;
+}
+
 export function getBookmarkDraftError(draft: BookmarkDraft): string | null {
     if (draft.file && draft.url.trim()) return 'Chỉ lưu một liên kết hoặc một file cho mỗi bookmark.';
     if (!draft.file && !isValidBookmarkUrl(draft.url)) return 'Vui lòng nhập liên kết hợp lệ hoặc chọn file.';
@@ -81,6 +80,7 @@ export function getBookmarkDraftError(draft: BookmarkDraft): string | null {
 }
 
 export function buildBookmark(draft: BookmarkDraft): NewBookmarkData {
+    draft = applyFallbackTitle(draft);
     const error = getBookmarkDraftError(draft);
     if (error) throw new Error(error);
     const source = draft.file ? 'device' : draft.source!;

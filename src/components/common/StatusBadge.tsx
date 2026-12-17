@@ -11,10 +11,8 @@ import {
     typography,
 } from '../../theme'
 
-export type BookmarkStatus =
-    | 'UNREAD'
-    | 'IN_PROGRESS'
-    | 'DONE';
+import type { BookmarkStatus } from '../../types/bookmark';
+export type { BookmarkStatus } from '../../types/bookmark';
 
 type StatusBadgeProps = {
     status: BookmarkStatus;
