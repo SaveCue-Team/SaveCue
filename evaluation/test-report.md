@@ -57,6 +57,7 @@ Typecheck (`tsc --noEmit`) trên `SaveCue-Android` báo 2 lỗi, đều ở file
 
 | Issue | Mô tả ngắn | Mức độ | Trạng thái | Sửa ở PR |
 |---|---|---|---|---|
+| # (cần tạo) | Vượt được rate limit bằng header `X-Forwarded-For` giả, do `trustProxy: true` (API-14b) | Trung bình | Mở | |
 | # (cần tạo) | API trả 422 thay vì 504 khi trang nguồn chậm, lệch contract `decisions.md` mục 6 (API-13) | Thấp | Mở | |
 | # | | | | |
 
@@ -76,4 +77,7 @@ Typecheck (`tsc --noEmit`) trên `SaveCue-Android` báo 2 lỗi, đều ở file
 
 | Giới hạn | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
+| Một số trang chặn IP máy chủ (VnExpress, Spiderum) | Không tự lấy được tiêu đề/ảnh; bookmark vẫn lưu được | Người dùng đặt alias; bản sau có thể cho app tự đọc tiêu đề khi server thất bại |
+| TikTok không trả thumbnail | Thẻ TikTok không có ảnh | Hiển thị ảnh thay thế theo nguồn |
+| Render gói free ngủ sau 15 phút không có request | Lần gọi đầu chậm, có thể quá timeout 10 s của app → metadata `FAILED`, app tự thử lại lần mở sau | UptimeRobot gọi `/health` mỗi 5 phút |
 | | | |
