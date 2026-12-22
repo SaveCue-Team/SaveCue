@@ -88,13 +88,14 @@ Server chạy bằng `npx tsx src/index.ts` (cấu hình mặc định), commit 
 | API-14 | 33 request, cùng IP (header `X-Forwarded-For` cố định) | Request thứ 31 trả 429 | — | Đạt |
 | API-14b | 33 request, header `X-Forwarded-For` khác nhau mỗi lần | **33/33 trả 200, không bị chặn** | — | **Lỗi bảo mật** (N4) |
 | API-15 | Gọi lại API-02 | 200 (cache) | 317 | Đạt |
-| API-16 | Lần gọi đầu khi server vừa thức dậy | Chưa đo (server vừa deploy) | | Chưa chạy |
+| API-16 | Gọi `/health` sau 21 phút máy test không gửi request (17:49) | 200, **0,52 s**: server vẫn thức, không thấy độ trễ khởi động | 521 | Không tái hiện được (N5) |
 
 Thời gian ở server thật gồm khoảng 200–400 ms đường truyền Việt Nam ↔ Singapore.
 
 **Ghi chú thêm**
 - **N3:** VnExpress và Spiderum chặn request từ IP máy chủ (Render), nhưng cho phép từ IP người dùng (local trả 200). Người dùng vẫn lưu được nhưng không có tiêu đề tự động cho các trang này. Ghi vào giới hạn đã biết; người dùng tự đặt alias. Nên dùng link báo khác (tuoitre, dantri…) trong kịch bản user test để không gây nhầm là app lỗi.
 - **N4:** `api/src/app.ts` đặt `trustProxy: true` nên Fastify lấy IP người gọi từ giá trị **đầu tiên** của `X-Forwarded-For`, giá trị mà client tự đặt được. Ai cũng có thể vượt rate limit bằng cách đổi header này. Hướng sửa: đặt `trustProxy` bằng số proxy thật phía trước (Render), rồi chạy lại API-14b. Mức độ: trung bình (giới hạn 15 request đồng thời vẫn còn bảo vệ server). → tạo issue.
+- **N5:** Render free ghi là ngủ sau 15 phút không có request, nhưng sau 21 phút máy test không gọi, server vẫn trả lời trong 0,5 s. Có thể có request khác trong khoảng đó (thành viên khác, trình duyệt, bot). Chưa đo được thời gian khởi động lạnh; vẫn giữ workflow `keepalive.yml` để phòng trường hợp server ngủ trong buổi user test.
 - Máy test ra Internet qua 2 IP luân phiên, nên lần test API-14 đầu tiên (không đặt header) không thấy 429. Đây không phải lỗi của server.
 
 ## 3. Kết nối app ↔ backend
