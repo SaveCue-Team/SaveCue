@@ -1,0 +1,32 @@
+# Render Blueprint cho web service /metadata (repo SaveCue, thư mục api/)
+# Tài liệu: https://render.com/docs/blueprint-spec
+#
+# URL sau khi deploy: https://savecue-metadata.onrender.com
+# (nếu tên đã có người dùng, Render thêm hậu tố ngẫu nhiên: xem URL thật trên Dashboard
+#  rồi cập nhật EXPO_PUBLIC_METADATA_URL trong eas.json của SaveCue-Android)
+
+services:
+  - type: web
+    name: savecue-metadata
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # Không đặt rootDir: api/tsconfig.json kế thừa ../tsconfig.base.json ở thư mục gốc.
+    # --include=dev: cần typescript (devDependency) để build khi NODE_ENV=production.
+    buildCommand: cd api && npm ci --include=dev && npm run build
+    startCommand: cd api && node dist/index.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    # Chỉ deploy lại khi code API thay đổi, không deploy khi sửa tài liệu.
+    buildFilter:
+      paths:
+        - api/**
+        - tsconfig.base.json
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # PORT do Render cung cấp. Các giá trị còn lại dùng mặc định trong api/src/config.ts
+      # (rate limit 30 request/phút, timeout 6 giây, cache 15 phút).
