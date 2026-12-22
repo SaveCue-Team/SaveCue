@@ -1,0 +1,23 @@
+# Kiểm lại sau khi sửa — SERVER THẬT https://savecue-metadata.onrender.com
+# Repo SaveCue main @ 16e52ab (PR #18 + #19) — 22/12/2026, curl từ máy test ở Việt Nam (2 IP ra ngoài luân phiên)
+
+API-01 {"ok":true} 200
+API-02 | 200 0.752974s | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","title":"Me at the zoo","thumbnailUrl":"https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg","source...
+API-05b | 200 0.664924s | {"url":"https://tuoitre.vn/","title":"Báo Tuổi Trẻ - Tin tức mới nhất, tin nhanh, tin nóng 24h","thumbnailUrl":"https://static-tuoitre.tuo...
+API-06 | 400 1.325229s | {"message":"Invalid input: expected string, received undefined"}
+API-09 | 400 0.405404s | {"message":"Target host IP address is not permitted"}
+API-13 | 504 4.749159s | {"message":"Upstream source timed out"}
+
+API-14c — 40 request KHÔNG header:
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200
+   số 429: 0
+
+API-14b — tiếp 40 request, X-Forwarded-For giả 10.i.i.i khác nhau mỗi lần:
+200 200 200 429 200 200 429 200 429 429 200 200 429 200 200 429 429 429 200 429 200 200 429 429 200 200 429 200 200 200 200 200 200 200 429 200 200 200 429 429
+   số 429: 15
+=> server đếm theo IP thật; header giả không còn vượt được rate limit
+
+Đối chiếu parser (trước khi deploy): bản htmlparser2 chạy local so với bản cheerio trên server cũ, 13 trang:
+tuoitre.vn, dantri.com.vn, thanhnien.vn, kenh14.vn, znews.vn, 24h.com.vn, viblo.asia, example.com,
+facebook.com/facebook, github.com/SaveCue-Team, developer.android.com, wikipedia.org, vi.wikipedia.org/wiki/Phở
+=> Giống: 13, khác: 0 (tiêu đề và có/không có ảnh)

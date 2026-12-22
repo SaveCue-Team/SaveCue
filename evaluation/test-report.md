@@ -57,8 +57,9 @@ Typecheck (`tsc --noEmit`) trên `SaveCue-Android` báo 2 lỗi, đều ở file
 
 | Issue | Mô tả ngắn | Mức độ | Trạng thái | Sửa ở PR |
 |---|---|---|---|---|
-| # (cần tạo) | Vượt được rate limit bằng header `X-Forwarded-For` giả, do `trustProxy: true` (API-14b) | Trung bình | Mở | |
-| # (cần tạo) | API trả 422 thay vì 504 khi trang nguồn chậm, lệch contract `decisions.md` mục 6 (API-13) | Thấp | Mở | |
+| — | Vượt được rate limit bằng header `X-Forwarded-For` giả, do `trustProxy: true` (API-14b) | Trung bình | **Đã sửa, đã kiểm lại trên server** | #18 |
+| — | API trả 422 thay vì 504 khi trang nguồn chậm, lệch contract `decisions.md` mục 6 (API-13) | Thấp | **Đã sửa, đã kiểm lại trên server** | #18 |
+| — | CI `npm audit` lỗi: `cheerio` kéo theo `parse5` có lỗ hổng DoS (GHSA-wp8c-jm64-5g84), chưa có bản vá trong `cheerio` | Cao | **Đã sửa**: thay bằng `htmlparser2`, audit 0 lỗ hổng | #18 |
 | # | | | | |
 
 ## 4. Kiểm tra bản phát hành (đề 3.6)
