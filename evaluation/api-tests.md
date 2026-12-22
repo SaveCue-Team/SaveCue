@@ -98,6 +98,24 @@ Thời gian ở server thật gồm khoảng 200–400 ms đường truyền Vi�
 - **N5:** Render free ghi là ngủ sau 15 phút không có request, nhưng sau 21 phút máy test không gọi, server vẫn trả lời trong 0,5 s. Có thể có request khác trong khoảng đó (thành viên khác, trình duyệt, bot). Chưa đo được thời gian khởi động lạnh; vẫn giữ workflow `keepalive.yml` để phòng trường hợp server ngủ trong buổi user test.
 - Máy test ra Internet qua 2 IP luân phiên, nên lần test API-14 đầu tiên (không đặt header) không thấy 429. Đây không phải lỗi của server.
 
+### Lần 3: kiểm lại sau khi sửa, 22/12/2026
+
+Server thật sau khi merge PR #18 (sửa N2, N4, thay `cheerio` bằng `htmlparser2`), `main` @ `16e52ab`. Log: [test-evidence/2026-12-22-api-fix-verification.txt](test-evidence/2026-12-22-api-fix-verification.txt)
+
+| Mã | Kiểm tra | Kỳ vọng | Thực tế | Kết quả |
+|---|---|---|---|---|
+| API-01 | `/health` | 200 | 200 | Đạt |
+| API-02 | YouTube | 200, đủ thông tin | 200, "Me at the zoo" + thumbnail | Đạt |
+| API-05b | `tuoitre.vn` (đọc HTML bằng parser mới) | 200, tiêu đề đúng dấu | 200, "Báo Tuổi Trẻ - Tin tức mới nhất…" + ảnh | Đạt |
+| API-06 | Body rỗng | 400 | 400 | Đạt |
+| API-09 | IP nội bộ | 400 | 400 | Đạt |
+| API-13 | Trang chậm 9 s | **504** | **504** "Upstream source timed out" sau 4,7 s | **Đạt: N2 đã sửa** |
+| API-14c | 40 request không header (máy test có 2 IP thật) | Không có 429 (mỗi IP ~20, dưới 30): người dùng khác nhau không bị tính chung | 40/40 trả 200 | Đạt |
+| API-14b | Tiếp 40 request, `X-Forwarded-For` giả khác nhau | Bị đếm theo IP thật, có 429 khi IP vượt 30 | 15/40 trả 429 | **Đạt: N4 đã sửa** |
+| Đối chiếu parser | 13 trang thật: bản `htmlparser2` (local) so với bản `cheerio` (server cũ) | Giống hệt | 13/13 giống tiêu đề và ảnh | Đạt |
+
+Kết luận: `TRUST_PROXY_HOPS=1` đúng với hạ tầng Render. Hai kết quả API-14c và API-14b loại trừ cả hai kiểu sai: tin quá nhiều proxy (header giả vượt được, như N4) và tin quá ít proxy (mọi người dùng chung một IP proxy, sẽ bị chặn sau 30 request/phút).
+
 ## 3. Kết nối app ↔ backend
 
 | Mã | Kiểm tra | Kết quả |
