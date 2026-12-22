@@ -78,11 +78,23 @@ export function createSafeAgent(headersTimeoutMs: number): Agent {
   });
 }
 
+const TIMEOUT_ERROR_NAMES = new Set(['TimeoutError', 'AbortError', 'HeadersTimeoutError', 'BodyTimeoutError']);
+const TIMEOUT_ERROR_CODES = new Set(['UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT', 'UND_ERR_CONNECT_TIMEOUT']);
+
+/**
+ * Undici's fetch wraps network failures as `TypeError: fetch failed` and puts the real
+ * error (e.g. HeadersTimeoutError) in `cause`, so the cause chain must be inspected too.
+ */
 function isTimeoutOrAbortError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && current instanceof Error; depth++) {
+    const code = (current as { code?: unknown }).code;
+    if (TIMEOUT_ERROR_NAMES.has(current.name) || (typeof code === 'string' && TIMEOUT_ERROR_CODES.has(code))) {
+      return true;
+    }
+    current = current.cause;
   }
-  return error.name === 'TimeoutError' || error.name === 'AbortError' || error.name === 'HeadersTimeoutError';
+  return false;
 }
 
 function findInvalidUrlInCause(error: unknown): InvalidUrlError | null {

@@ -244,4 +244,29 @@ describe('SaveCueAPI routes', () => {
     expect(r3.status).toBe(429);
     expect(r3.body).toHaveProperty('message');
   });
+
+  it('POST /metadata rate limit cannot be bypassed by spoofing X-Forwarded-For', async () => {
+    const app = await buildApp({
+      config: createTestConfig({ RATE_LIMIT_MAX: '2' }),
+      fetchImpl: async () =>
+        new Response('<html><head><title>OK</title></head></html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        }),
+    });
+    appsToClose.push(app);
+    await app.ready();
+
+    // The client prepends a different fake IP each time; the proxy appends the real one.
+    const statuses: number[] = [];
+    for (let i = 1; i <= 3; i++) {
+      const res = await request(app.server)
+        .post('/metadata')
+        .set({ 'x-forwarded-for': `10.0.0.${i}, 203.0.113.10` })
+        .send({ url: `https://example.com/spoof-${i}` });
+      statuses.push(res.status);
+    }
+
+    expect(statuses).toEqual([200, 200, 429]);
+  });
 });

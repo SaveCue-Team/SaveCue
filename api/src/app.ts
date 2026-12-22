@@ -22,7 +22,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const dispatcher = options.dispatcher ?? createSafeAgent(config.HEADERS_TIMEOUT_MS);
 
   const app = Fastify({
-    trustProxy: true,
+    // A hop count (not `true`): `true` trusts the left-most X-Forwarded-For entry, which the
+    // client controls, so any caller could bypass the per-IP rate limit.
+    // Same as proxy-addr's numeric form: trust the socket address and the next hops - 1 entries.
+    trustProxy: (_address: string, hop: number) => hop < config.TRUST_PROXY_HOPS,
     bodyLimit: 4096,
     logger:
       options.enableLogger ?? config.NODE_ENV !== 'test'
