@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+api/node_modules/
+
+# Build outputs
+api/dist/
+dist/
+.expo/
+
+# Native generated folders (expo prebuild)
+android/
+ios/
+
+# Secrets & Environment variables
+.env
+.env.*
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

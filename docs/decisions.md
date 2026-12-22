@@ -57,6 +57,8 @@
 | T-15 | Build APK | `npx expo prebuild` rồi build Gradle trong GitHub Actions; EAS Build là phương án dự phòng | Không phụ thuộc hàng chờ của gói EAS miễn phí | Đã chốt |
 | T-16 | Ký APK | Keystore và mật khẩu lưu trong GitHub Secrets, không commit. Thư mục `android/` sinh ra từ prebuild không commit | Đề cấm commit thông tin ký | Đã chốt |
 | T-17 | Màn hình | `react-native-safe-area-context` cho mọi màn hình | Expo mới đặt targetSdk cao, Android 15 bắt buộc giao diện tràn viền; xử lý sẵn để không bị lỗi khi test trên máy đời mới | Đã chốt |
+| T-18 | Chia repository | App (core + UI) ở `SaveCue-Android`; backend `/metadata` ở thư mục `api/` của repo `SaveCue`; `SaveCueAPI` giữ nguyên là bản demo A2 | Backend nhỏ, gắn với contract ở mục 6 nên để cùng tài liệu; app tách riêng để có CI và release APK riêng | Chờ duyệt: cả nhóm |
+| T-19 | Host backend | Render gói free, region Singapore, cấu hình bằng `render.yaml`; URL `savecue-metadata.onrender.com`, không dùng tên miền riêng | Miễn phí, gần người dùng Việt Nam. Server ngủ sau 15 phút không có request: dùng UptimeRobot gọi `/health` định kỳ | Chờ duyệt: D |
 
 ### Cấu trúc thư mục
 
@@ -83,7 +85,7 @@ SaveCue/
 
 ---
 
-## 4. Dữ liệu (Chờ duyệt: D)
+## 4. Dữ liệu (Đã chốt)
 
 ### Bảng `bookmark`
 
@@ -169,7 +171,7 @@ export interface BookmarkRepository {
 
 ---
 
-## 6. API contract (Chờ duyệt: D)
+## 6. API contract (Đã chốt)
 
 `POST /metadata`
 

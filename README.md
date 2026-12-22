@@ -18,6 +18,42 @@ SaveCue provides a centralized solution for managing saved content through Andro
 - **Reminder Notifications:** Receive reminders about unfinished content.
 - **Content Revisit:** Reopen saved content in supported source applications.
 
+## Repositories
+
+| Repository | Contents | Notes |
+|---|---|---|
+| [SaveCue](https://github.com/SaveCue-Team/SaveCue) (this repo) | Project documentation, Wiki, evaluation evidence, **backend web service in [`api/`](api/)** | Start here |
+| [SaveCue-Android](https://github.com/SaveCue-Team/SaveCue-Android) | **Android application** (React Native + Expo), app CI, APK releases | Main app repository |
+| [SaveCue-LandingPage](https://github.com/SaveCue-Team/SaveCue-LandingPage) | Product landing page | |
+| [SaveCueAPI](https://github.com/SaveCue-Team/SaveCueAPI) | `/bookmarks` demo API from Assignment 2 | Not used by the A3 app |
+
+## Deliverables
+
+| Deliverable | Link |
+|---|---|
+| Android APK (latest release) | _TBD: [SaveCue-Android Releases](https://github.com/SaveCue-Team/SaveCue-Android/releases)_ |
+| Backend `/metadata` API | _TBD: `https://savecue-metadata.onrender.com` (health check: `/health`)_ |
+| Landing page | [savecue-team.github.io/SaveCue-LandingPage](https://savecue-team.github.io/SaveCue-LandingPage/) |
+| Technical decisions | [docs/decisions.md](docs/decisions.md) |
+
+## Backend Web Service (`api/`)
+
+`POST /metadata` returns the title, thumbnail and source of a URL so the app can display saved links. The app works offline without it: bookmarks are saved locally first and metadata is fetched later. API contract: [docs/decisions.md § 6](docs/decisions.md).
+
+Stack: Node.js 22, TypeScript, Fastify, Vitest. Includes SSRF protection, rate limiting (30 requests/minute per IP), response caching, and timeouts.
+
+```bash
+cd api
+npm ci
+npm run dev        # http://localhost:3000, auto-reload
+npm test           # unit and route tests
+npm run build && npm start   # production build
+```
+
+Deployment: [Render](https://render.com) Blueprint in [`render.yaml`](render.yaml) (free plan, Singapore). Configuration via environment variables, see [`api/src/config.ts`](api/src/config.ts).
+
+CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs typecheck and tests on every pull request to `main`.
+
 ## Project Documentation
 
 All project documentation is maintained in the [SaveCue GitHub Wiki](https://github.com/SaveCue-Team/SaveCue/wiki).
@@ -90,19 +126,18 @@ Backlog → To Do → In Progress → Review → Done
 
 ## Technology Direction
 
-- **Platform:** Android
-- **Architecture:** To be finalized during technical design
-- **Storage:** Local-first data persistence
+- **Platform:** Android (React Native + Expo, TypeScript)
+- **Storage:** Local-first, SQLite on device
 - **Integration:** Android Share Intent
-- **Notifications:** Android notification and background scheduling mechanisms
+- **Notifications:** Local scheduled notifications
+- **Backend:** Node.js `/metadata` web service (see above)
+- **Monitoring:** Firebase Analytics and Crashlytics
 
-Technical implementation details will be refined during the development phase.
+Full list of technical decisions and their rationale: [docs/decisions.md](docs/decisions.md).
 
 ## Project Status
 
-**Current Phase:** Project Planning & Setup
-
-The team is establishing the product foundation, organizing development tasks, and preparing for the design and implementation of the MVP.
+**Current Phase:** M5: Testing & Validation (Assignment 3)
 
 ---
 
