@@ -28,5 +28,9 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
+      # Số proxy của Render đứng trước server; dùng để lấy IP thật cho rate limit.
+      # Kiểm tra lại bằng test API-14b trong evaluation/api-tests.md sau mỗi lần đổi.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
       # PORT do Render cung cấp. Các giá trị còn lại dùng mặc định trong api/src/config.ts
       # (rate limit 30 request/phút, timeout 6 giây, cache 15 phút).

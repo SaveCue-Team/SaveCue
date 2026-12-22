@@ -95,6 +95,40 @@ describe('safeFetch', () => {
       }),
     ).rejects.toThrow(UpstreamTimeoutError);
   });
+
+  it('maps undici "fetch failed" with a timeout cause to UpstreamTimeoutError (504)', async () => {
+    // Shape of the real error from undici when headersTimeout expires.
+    const fetchImpl = async () => {
+      const cause = Object.assign(new Error('Headers Timeout Error'), {
+        name: 'HeadersTimeoutError',
+        code: 'UND_ERR_HEADERS_TIMEOUT',
+      });
+      throw new TypeError('fetch failed', { cause });
+    };
+
+    await expect(
+      safeFetch('https://slow.example.com', {
+        timeoutMs: 100,
+        maxRedirects: 5,
+        fetchImpl,
+      }),
+    ).rejects.toThrow(UpstreamTimeoutError);
+  });
+
+  it('keeps non-timeout network failures as ExtractionFailedError (422)', async () => {
+    const fetchImpl = async () => {
+      const cause = Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' });
+      throw new TypeError('fetch failed', { cause });
+    };
+
+    await expect(
+      safeFetch('https://does-not-exist.example.com', {
+        timeoutMs: 100,
+        maxRedirects: 5,
+        fetchImpl,
+      }),
+    ).rejects.toThrow(ExtractionFailedError);
+  });
 });
 
 describe('readBoundedBody', () => {

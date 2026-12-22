@@ -1,0 +1,36 @@
+name: Keep API awake
+
+# Render free plan puts the service to sleep after 15 minutes without requests; the first
+# request after that can take 30-60 s, longer than the app's 10 s metadata timeout.
+# Ping /health every 10 minutes during the evaluation period.
+#
+# Note: GitHub may delay scheduled runs by several minutes under load. If the service still
+# falls asleep, use an external monitor (e.g. UptimeRobot, 5-minute interval) instead.
+# Remove this workflow (or disable it in the Actions tab) after grading to save Render hours.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        env:
+          API_URL: https://savecue-metadata.onrender.com
+        run: |
+          curl --silent --show-error --fail \
+               --retry 3 --retry-delay 10 --retry-all-errors \
+               --max-time 90 \
+               --output /dev/null \
+               --write-out "HTTP %{http_code} in %{time_total}s\n" \
+               "$API_URL/health"

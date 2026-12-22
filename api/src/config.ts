@@ -13,6 +13,12 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   CACHE_MAX_ITEMS: z.coerce.number().int().positive().default(500),
   CACHE_TTL_MS: z.coerce.number().int().positive().default(15 * 60_000),
+  /**
+   * Number of reverse proxies in front of the server whose X-Forwarded-For entries are trusted.
+   * The client IP is taken from that many hops from the right, so a client cannot spoof it
+   * by sending its own X-Forwarded-For. 0 = ignore the header (use the socket address).
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;
