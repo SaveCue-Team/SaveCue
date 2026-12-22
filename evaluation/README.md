@@ -18,6 +18,7 @@ evaluation/
 │   ├── notes/                   # P1.md … P5.md (ẩn danh)
 │   └── summary.md               # tổng hợp kết quả user test
 ├── monitoring.md                # số liệu Firebase + phân tích
+├── firebase-custom-definitions.md # đăng ký tham số event trên Firebase (trước user test)
 ├── monitoring-evidence/         # ảnh dashboard, export số liệu
 └── improvements.md              # vấn đề → bằng chứng → sửa → kiểm lại
 ```

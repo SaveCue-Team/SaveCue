@@ -6,9 +6,9 @@
 
 | Công cụ | Dùng để | Cấu hình |
 |---|---|---|
-| Firebase Analytics | Event hành vi (bảng ở `docs/decisions.md` mục 7) | Project ______, app `com.savecue.app` |
+| Firebase Analytics | Event hành vi (bảng ở `docs/decisions.md` mục 7) | Project `savecue-ec421`, app `com.savecue.app`; tham số phải đăng ký custom definitions: [firebase-custom-definitions.md](firebase-custom-definitions.md) |
 | Firebase Crashlytics | Crash, lỗi nghiêm trọng | |
-| Log backend (host ______) | Mã trả về, thời gian xử lý `/metadata` (`metadata_resolved`, `durationMs`) | |
+| Log backend (host `savecue-metadata.onrender.com`) | Mã trả về, thời gian xử lý `/metadata` (`metadata_resolved`, `durationMs`) | |
 | Quan sát user test | Bổ sung cho số liệu (đề cho phép) | `user-testing/` |
 
 **Quyền riêng tư:** event không chứa URL, tiêu đề hay alias, chỉ `source` (kiểm tra ở TC-AN-10).
@@ -22,7 +22,7 @@
 | # | Câu hỏi về sản phẩm | Khía cạnh | Metric | Cách tính | Nguồn |
 |---|---|---|---|---|---|
 | M1 | Người dùng có lưu được nội dung không, nhất là qua Chia sẻ? | Tương tác | Tỷ lệ lưu thành công | `save_success` / (`save_success` + `save_failed`); tách theo `entry` | Analytics |
-| M2 | Người dùng có tìm lại được nội dung không? | Tương tác | Tỷ lệ tìm → mở; thời gian tìm | `search_result_opened` / `search`; trung vị `time_to_open_ms` | Analytics + T3 |
+| M2 | Người dùng có tìm lại được nội dung không? | Tương tác | Tỷ lệ tìm → mở; thời gian tìm | `search_result_opened` / `bookmark_search`; trung vị `time_to_open_ms` | Analytics + T3 |
 | M3 | Đổi trạng thái nhanh trên thẻ (C1) có được dùng? | Tương tác | Tỷ lệ `status_changed` theo `entry=card` | card / (card + detail) | Analytics + T4 |
 | M4 | Nhắc nhở có đưa người dùng quay lại? | Tương tác | Tỷ lệ mở từ nhắc; tỷ lệ cấp quyền | `reminder_opened` / `reminder_set`; `notification_permission.granted` | Analytics |
 | M5 | Lấy metadata có đáng tin? | Độ tin cậy | Tỷ lệ lỗi theo nguồn | `metadata_failed` / số lần gọi, tách `source`, `code` | Analytics + log backend |
