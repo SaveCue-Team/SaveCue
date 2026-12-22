@@ -1,0 +1,39 @@
+# Test thủ công /metadata — SERVER THẬT https://savecue-metadata.onrender.com
+# Repo SaveCue main @ f351b23 (PR #16) — Render free, Singapore — 22/12/2026, gọi bằng curl từ máy test ở Việt Nam
+# Định dạng: mã | body | HTTP thời_gian(s) | body trả về (cắt ngắn)
+
+health: {"ok":true} 200 0.408560s
+API-02 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"} | 200 1.896793 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","title":"Me at the zoo","thumbnailUrl":"https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg","source":"youtube"}
+API-02b | {"url":"https://youtu.be/jNQXAC9IVRw?si=abc"} | 200 0.367908 | {"url":"https://youtu.be/jNQXAC9IVRw?si=abc","title":"Me at the zoo","thumbnailUrl":"https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg","source":"youtube"}
+API-03 | {"url":"https://www.tiktok.com/@tiktok/video/7106594312292453675"} | 200 0.769892 | {"url":"...","title":"TikTok - Make Your Day","thumbnailUrl":null,"source":"tiktok"}
+API-04 | {"url":"https://www.facebook.com/facebook"} | 200 1.130989 | {"url":"https://www.facebook.com/facebook","title":"Facebook","thumbnailUrl":"https://scontent-den2-1.xx.fbcdn.net/...","source":"facebook"}
+API-05 | {"url":"https://vnexpress.net"} | 422 0.461919 | {"message":"Target page returned HTTP 404"}
+API-06 | {} | 400 0.333911 | {"message":"Invalid input: expected string, received undefined"}
+API-07 | {"url":""} | 400 0.214939 | {"message":"url is required"}
+API-08 | {"url":"not a url"} | 400 0.440269 | {"message":"Invalid URL format"}
+API-09 | {"url":"http://127.0.0.1:3000/health"} | 400 0.254720 | {"message":"Target host IP address is not permitted"}
+API-10 | {"url":"http://169.254.169.254/"} | 400 0.658965 | {"message":"Target host IP address is not permitted"}
+API-11 | {"url":"file:///etc/passwd"} | 400 0.646381 | {"message":"Only http and https URLs are supported"}
+API-12 | {"url":"https://example.com"} | 200 0.401880 | {"url":"https://example.com/","title":"Example Domain","thumbnailUrl":null,"source":"web"}
+API-13 | {"url":"https://httpbin.org/delay/9"} | 422 4.834363 | {"message":"Failed to connect to target URL"}
+API-15 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"} | 200 0.316877 | (cache)
+
+API-05b/05c — trang Việt Nam:
+https://vnexpress.net/ -> 422 {"message":"Target page returned HTTP 404"}
+https://tuoitre.vn/ -> 200 "Báo Tuổi Trẻ - Tin tức mới nhất, tin nhanh, tin nóng 24h"
+https://dantri.com.vn/ -> 200 "Tin tức Việt Nam và quốc tế nóng, nhanh, cập nhật 24h"
+https://thanhnien.vn/ -> 200 "Tin tức 24h mới nhất, tin nhanh, tin nóng hàng ngày | Báo Th..."
+https://kenh14.vn/ -> 200 "Kênh tin tức giải trí - Xã hội"
+https://znews.vn/ -> 200 "Znews - Thông tin uy tín, hình ảnh ấn tượng"
+https://www.24h.com.vn/ -> 200 "Tin tức bóng đá, thể thao, giải trí | Đọc tin tức 24h..."
+https://viblo.asia/ -> 200 "Viblo | Free service for technical knowledge sharing"
+https://spiderum.com/ -> 422 {"message":"Target page returned HTTP 403"}
+
+API-14 (không đặt header; máy test ra Internet qua 2 IP luân phiên 42.115.x / 171.246.x):
+200 x32 — không thấy 429 vì request chia cho 2 IP
+
+API-14 (X-Forwarded-For cố định 9.9.9.9), 33 request:
+200 x30, 429 429 429  => rate limit hoạt động
+
+API-14b (X-Forwarded-For = 10.0.0.1 ... 10.0.0.33, mỗi request một giá trị), 33 request:
+200 x33  => VƯỢT ĐƯỢC rate limit bằng header giả (trustProxy: true trong api/src/app.ts)

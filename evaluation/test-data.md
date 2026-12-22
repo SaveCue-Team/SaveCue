@@ -17,7 +17,7 @@ Gửi các dòng dưới đây vào Zalo/ghi chú trên máy test để chia s�
 | L05 | TikTok | rút gọn `vm.tiktok.com/...` hoặc `vt.tiktok.com/...` | |
 | L06 | Facebook | `facebook.com/share/...` hoặc `fb.watch/...` | |
 | L07 | Facebook | trang / bài viết | ✓ `https://www.facebook.com/facebook` |
-| L08 | Web | bài báo tiếng Việt có dấu | ✓ `https://vnexpress.net` (nên thêm 1 link bài báo cụ thể) |
+| L08 | Web | bài báo tiếng Việt có dấu | ✓ `https://tuoitre.vn` hoặc `https://dantri.com.vn` (**không dùng VnExpress**: chặn IP máy chủ, xem api-tests N3) |
 | L09 | Web | trang không có ảnh / ít metadata | ✓ `https://example.com` |
 | L10 | Web | link rất dài, có nhiều query string | `https://www.google.com/search?q=c%C3%B4ng+th%E1%BB%A9c+n%E1%BA%A5u+ph%E1%BB%9F+b%C3%B2+ngon&utm_source=test&utm_medium=qa&fbclid=abc123` |
 | L11 | Web | trang chậm (test timeout) | `https://httpbin.org/delay/9` |

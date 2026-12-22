@@ -1,13 +1,13 @@
 # Kiểm thử web service `/metadata`
 
-Backend: nhánh `feature/metadata-api-ci` (Fastify). Test tự động: `tests/api/*.test.ts` (vitest), chạy trong `.github/workflows/ci.yml`.
+Backend: thư mục `api/` của repo `SaveCue` (Fastify). Test tự động: `tests/api/*.test.ts` (vitest), chạy trong `.github/workflows/ci.yml`.
 
 | | |
 |---|---|
 | URL local | `http://localhost:3000` |
-| URL deploy | ______ |
-| Phiên bản / commit | ______ |
-| Ngày test | ______ |
+| URL deploy | `https://savecue-metadata.onrender.com` (Render free, Singapore) |
+| Phiên bản / commit | `main` @ `f351b23` (PR #16) |
+| Ngày test | 22/12/2026 |
 
 Cấu hình mặc định (trong `api/src/config.ts`): rate limit **30 request / 60 giây**, timeout trang nguồn 6 giây, tối đa 3 lần redirect, cache 15 phút.
 
@@ -66,9 +66,37 @@ Server chạy bằng `npx tsx src/index.ts` (cấu hình mặc định), commit 
 - **N1:** TikTok không trả thumbnail. Giao diện phải có ảnh thay thế cho bookmark TikTok; kiểm tra ở TC-NET-06 / TC-UI.
 - **N2:** Trang nguồn chậm trả **422** (sau khoảng 5 s, do `HEADERS_TIMEOUT_MS` = 4000), trong khi `decisions.md` mục 6 ghi 504. App vẫn coi mọi mã khác 200 là `FAILED` nên người dùng không bị ảnh hưởng, nhưng sẽ làm lệch metric `metadata_failed.code`. Cần backend chọn: sửa code trả 504, hoặc sửa contract. → tạo issue.
 
-### Lần 2: server đã deploy
+### Lần 2: server đã deploy, 22/12/2026
 
-Chạy lại toàn bộ bảng trên với URL deploy, điền vào đây.
+`https://savecue-metadata.onrender.com`, commit `f351b23`. Gọi từ máy test ở Việt Nam. Log: [test-evidence/2026-12-22-api-manual-production.txt](test-evidence/2026-12-22-api-manual-production.txt)
+
+| Mã | Body gửi | Mã thực tế | Thời gian (ms) | Kết quả |
+|---|---|---|---:|---|
+| API-01 | `GET /health` | 200 `{"ok":true}` | 409 | Đạt |
+| API-02 | `youtube.com/watch?v=jNQXAC9IVRw` | 200, đủ title + thumbnail | 1897 | Đạt |
+| API-02b | `youtu.be/...?si=abc` | 200, đủ thông tin | 368 | Đạt |
+| API-03 | Video TikTok | 200, `thumbnailUrl: null` | 770 | Đạt (N1) |
+| API-04 | Trang Facebook | 200, có title + thumbnail | 1131 | Đạt |
+| API-05 | `vnexpress.net` | **422** "Target page returned HTTP 404" | 462 | **Khác local** (N3) |
+| API-05b | 6 báo/trang VN khác: tuoitre, dantri, thanhnien, kenh14, znews, 24h | 200, tiêu đề đúng dấu | — | Đạt |
+| API-05c | `spiderum.com` | **422** "HTTP 403" | — | Ghi nhận (N3) |
+| API-06 → API-08 | Body sai | 400 | 215–440 | Đạt |
+| API-09, API-10 | IP nội bộ | 400 "not permitted" | 255–659 | Đạt |
+| API-11 | `file://` | 400 | 646 | Đạt |
+| API-12 | `example.com` | 200, `thumbnailUrl: null` | 402 | Đạt |
+| API-13 | Trang chậm 9 s | 422 sau 4,8 s | 4834 | Lệch contract (N2) |
+| API-14 | 33 request, cùng IP (header `X-Forwarded-For` cố định) | Request thứ 31 trả 429 | — | Đạt |
+| API-14b | 33 request, header `X-Forwarded-For` khác nhau mỗi lần | **33/33 trả 200, không bị chặn** | — | **Lỗi bảo mật** (N4) |
+| API-15 | Gọi lại API-02 | 200 (cache) | 317 | Đạt |
+| API-16 | Gọi `/health` sau 21 phút máy test không gửi request (17:49) | 200, **0,52 s**: server vẫn thức, không thấy độ trễ khởi động | 521 | Không tái hiện được (N5) |
+
+Thời gian ở server thật gồm khoảng 200–400 ms đường truyền Việt Nam ↔ Singapore.
+
+**Ghi chú thêm**
+- **N3:** VnExpress và Spiderum chặn request từ IP máy chủ (Render), nhưng cho phép từ IP người dùng (local trả 200). Người dùng vẫn lưu được nhưng không có tiêu đề tự động cho các trang này. Ghi vào giới hạn đã biết; người dùng tự đặt alias. Nên dùng link báo khác (tuoitre, dantri…) trong kịch bản user test để không gây nhầm là app lỗi.
+- **N4:** `api/src/app.ts` đặt `trustProxy: true` nên Fastify lấy IP người gọi từ giá trị **đầu tiên** của `X-Forwarded-For`, giá trị mà client tự đặt được. Ai cũng có thể vượt rate limit bằng cách đổi header này. Hướng sửa: đặt `trustProxy` bằng số proxy thật phía trước (Render), rồi chạy lại API-14b. Mức độ: trung bình (giới hạn 15 request đồng thời vẫn còn bảo vệ server). → tạo issue.
+- **N5:** Render free ghi là ngủ sau 15 phút không có request, nhưng sau 21 phút máy test không gọi, server vẫn trả lời trong 0,5 s. Có thể có request khác trong khoảng đó (thành viên khác, trình duyệt, bot). Chưa đo được thời gian khởi động lạnh; vẫn giữ workflow `keepalive.yml` để phòng trường hợp server ngủ trong buổi user test.
+- Máy test ra Internet qua 2 IP luân phiên, nên lần test API-14 đầu tiên (không đặt header) không thấy 429. Đây không phải lỗi của server.
 
 ## 3. Kết nối app ↔ backend
 
