@@ -1,0 +1,33 @@
+# SaveCue-Android @ 4cc606e 2026-12-15 09:51:19 +0700 — npx jest --ci --coverage — chạy 22/12/2026, Node v26.14.0, Windows 11
+------------------------------|---------|----------|---------|---------|-------------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s       
+------------------------------|---------|----------|---------|---------|-------------------------
+All files                     |   92.12 |    86.36 |   91.54 |   93.62 |                         
+ __tests__/helpers            |     100 |      100 |     100 |     100 |                         
+  nodeSqliteDb.ts             |     100 |      100 |     100 |     100 |                         
+ src/api                      |     100 |       90 |     100 |     100 |                         
+  metadataApi.ts              |     100 |       90 |     100 |     100 | 26,51,90                
+ src/db                       |     100 |       75 |     100 |     100 |                         
+  migrations.ts               |     100 |       75 |     100 |     100 | 23                      
+  schema.ts                   |     100 |      100 |     100 |     100 |                         
+ src/domain                   |    94.2 |    92.06 |   95.83 |   97.32 |                         
+  appLinks.ts                 |      96 |    92.59 |     100 |     100 | 21-22                   
+  errors.ts                   |      75 |       80 |      75 |      75 | 13-15                   
+  normalize.ts                |     100 |      100 |     100 |     100 |                         
+  sourceDetector.ts           |     100 |      100 |     100 |     100 |                         
+  urlParser.ts                |   95.06 |    91.25 |     100 |     100 | 23,38,83,97,105,111,123 
+ src/linking                  |   88.88 |      100 |   76.92 |   81.25 |                         
+  openContent.ts              |   88.88 |      100 |   76.92 |   81.25 | 43-45                   
+ src/repository               |   96.79 |    91.02 |   93.22 |   98.71 |                         
+  fakeBookmarkRepository.ts   |   94.11 |    83.33 |   86.95 |   95.12 | 111-112                 
+  sqliteBookmarkRepository.ts |   97.79 |    94.44 |   97.22 |     100 | 212,232,269             
+ src/share                    |   34.48 |       40 |      25 |   34.61 |                         
+  shareHandler.ts             |   34.48 |       40 |      25 |   34.61 | 58-90                   
+ src/store                    |   93.02 |       50 |   95.45 |   97.05 |                         
+  bookmarksStore.ts           |   93.02 |       50 |   95.45 |   97.05 | 86                      
+------------------------------|---------|----------|---------|---------|-------------------------
+Test Suites: 10 passed, 10 total
+Tests:       105 passed, 105 total
+Snapshots:   0 total
+Time:        21.557 s, estimated 30 s
+Ran all test suites.

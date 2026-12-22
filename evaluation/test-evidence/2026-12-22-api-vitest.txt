@@ -1,0 +1,40 @@
+# SaveCue feature/metadata-api-ci @ 29658d4 2026-12-13 09:48:16 +0700 — npm test (vitest) — chạy 22/12/2026, Node v26.14.0
+
+ RUN  v3.2.7 C:/Users/ADMIN/AppData/Local/Temp/claude/s/591446208778/scratchpad/api-wt
+
+ ✓ tests/api/sanitize.test.ts > sanitizeTitle > strips control characters, collapses whitespace, and preserves Vietnamese UTF-8 2ms
+ ✓ tests/api/sanitize.test.ts > sanitizeTitle > caps titles at 300 characters 0ms
+ ✓ tests/api/sanitize.test.ts > sanitizeTitle > returns null for empty or non-string values 0ms
+ ✓ tests/api/sanitize.test.ts > sanitizeThumbnailUrl > resolves relative URLs against baseUrl 0ms
+ ✓ tests/api/sanitize.test.ts > sanitizeThumbnailUrl > rejects non-http(s) schemes and URLs with credentials 1ms
+ ✓ tests/api/sourceDetector.test.ts > detectSource > detects youtube variants 2ms
+ ✓ tests/api/sourceDetector.test.ts > detectSource > detects tiktok variants 1ms
+ ✓ tests/api/sourceDetector.test.ts > detectSource > detects facebook variants 0ms
+ ✓ tests/api/sourceDetector.test.ts > detectSource > falls back to web for other domains or spoofed subdomains 0ms
+ ✓ tests/api/ipGuard.test.ts > isPublicUnicastIp > allows public IPv4 and IPv6 unicast addresses 5ms
+ ✓ tests/api/ipGuard.test.ts > isPublicUnicastIp > blocks loopback, private, link-local, CGNAT, and unspecified IPv4 addresses 1ms
+ ✓ tests/api/ipGuard.test.ts > isPublicUnicastIp > blocks loopback, unique-local, link-local, and IPv4-mapped private IPv6 addresses 2ms
+ ✓ tests/api/ipGuard.test.ts > isPublicUnicastIp > returns false for malformed IP strings 1ms
+ ✓ tests/api/ipGuard.test.ts > assertPublicUrlSyntax > accepts valid http and https URLs including TikTok @handle paths 1ms
+ ✓ tests/api/ipGuard.test.ts > assertPublicUrlSyntax > rejects non-http protocols, credentials, overly long URLs, and private IP literals 2ms
+ ✓ tests/api/safeFetch.test.ts > safeFetch > follows safe public redirects up to maxRedirects and returns finalUrl 8ms
+ ✓ tests/api/safeFetch.test.ts > safeFetch > blocks redirect bypass to private or metadata IP addresses 2ms
+ ✓ tests/api/safeFetch.test.ts > safeFetch > blocks redirect to non-http schemes such as file:// 1ms
+ ✓ tests/api/safeFetch.test.ts > safeFetch > rejects redirect chains exceeding maxRedirects 2ms
+ ✓ tests/api/safeFetch.test.ts > safeFetch > maps TimeoutError / AbortError to UpstreamTimeoutError (504) 1ms
+ ✓ tests/api/safeFetch.test.ts > readBoundedBody > stops reading early once </head> is seen across chunks 4ms
+ ✓ tests/api/safeFetch.test.ts > readBoundedBody > caps decoded bytes at maxBytes even for large streams 2ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > GET /health returns 200 { ok: true } 104ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata resolves YouTube via oEmbed and uses LRU cache on repeat requests 18ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata falls back to HTML OG tags and resolves relative thumbnail URLs 19ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata returns 200 with null thumbnailUrl when page only has <title> 13ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata returns 400 for missing url, invalid format, or private IP 12ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata returns 422 when upstream blocks, returns non-HTML, or lacks metadata 18ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata returns 504 on upstream timeout 5ms
+ ✓ tests/api/metadata.route.test.ts > SaveCueAPI routes > POST /metadata returns 429 when exceeding rate limit per client IP 17ms
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  16:34:17
+   Duration  1.68s (transform 417ms, setup 0ms, collect 1.52s, tests 256ms, environment 1ms, prepare 1.11s)
+

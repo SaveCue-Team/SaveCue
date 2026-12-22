@@ -1,0 +1,23 @@
+# Test thủ công /metadata — chạy LOCAL (npx tsx src/index.ts, cấu hình mặc định)
+# Nhánh feature/metadata-api-ci @ 29658d4 (2026-12-13) — 22/12/2026, Node v26.14.0, Windows 11
+# Định dạng: mã | body | HTTP thời_gian(s) | body trả về (cắt 220 ký tự)
+
+API-01 | GET /health | {"ok":true} 200
+API-02 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"} | 200 0.477765 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","title":"Me at the zoo","thumbnailUrl":"https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg","source":"youtube"}
+API-02b | {"url":"https://youtu.be/jNQXAC9IVRw?si=abc"} | 200 0.079523 | {"url":"https://youtu.be/jNQXAC9IVRw?si=abc","title":"Me at the zoo","thumbnailUrl":"https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg","source":"youtube"}
+API-03 | {"url":"https://www.tiktok.com/@tiktok/video/7106594312292453675"} | 200 0.854434 | {"url":"https://www.tiktok.com/@tiktok/video/7106594312292453675","title":"TikTok - Make Your Day","thumbnailUrl":null,"source":"tiktok"}
+API-04 | {"url":"https://www.facebook.com/facebook"} | 200 0.913703 | {"url":"https://www.facebook.com/facebook","title":"Facebook","thumbnailUrl":"https://scontent.fsgn2-6.fna.fbcdn.net/...","source":"facebook"}
+API-05 | {"url":"https://vnexpress.net"} | 200 0.238429 | {"url":"https://vnexpress.net/","title":"Báo VnExpress - Báo tiếng Việt nhiều người xem nhất","thumbnailUrl":"https://s1.vnecdn.net/vnexpress/restruct/i/v10007/default/thumb_1000.jpg","source":"web"}
+API-06 | {} | 400 0.003238 | {"message":"Invalid input: expected string, received undefined"}
+API-07 | {"url":""} | 400 0.002871 | {"message":"url is required"}
+API-08 | {"url":"not a url"} | 400 0.003268 | {"message":"Invalid URL format"}
+API-09 | {"url":"http://127.0.0.1:3000/health"} | 400 0.004146 | {"message":"Target host IP address is not permitted"}
+API-10 | {"url":"http://169.254.169.254/"} | 400 0.002493 | {"message":"Target host IP address is not permitted"}
+API-11 | {"url":"file:///etc/passwd"} | 400 0.002881 | {"message":"Only http and https URLs are supported"}
+API-12 | {"url":"https://example.com"} | 200 0.229518 | {"url":"https://example.com/","title":"Example Domain","thumbnailUrl":null,"source":"web"}
+API-13 | {"url":"https://httpbin.org/delay/9"} | 422 5.041683 | {"message":"Failed to connect to target URL"}
+API-15 | {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"} (lần 2) | 200 0.002405 | (giống API-02, từ cache)
+
+API-14: 32 request liên tiếp sau 15 request ở trên (tổng 47 trong < 1 phút, giới hạn 30/phút):
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429 429
+=> request thứ 31 trong cửa sổ 1 phút bắt đầu nhận 429.
