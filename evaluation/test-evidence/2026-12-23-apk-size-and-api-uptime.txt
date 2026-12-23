@@ -1,0 +1,48 @@
+# Số liệu đo ngày 23/12/2026 (dùng cho improvements.md I-01, I-03, I-04)
+
+## 1. API ngủ trên Render (I-01)
+
+Workflow GitHub "Keep API awake" (cron */10 phút) chỉ chạy 3 lần trong khoảng 9 giờ
+(22/12 17:55 UTC failure, 22:45 UTC success, 23/12 02:57 UTC failure; theo GitHub API).
+Hai lần lỗi: curl exit 22 sau 32 s; Render trả 502/503 khi đang khởi động.
+
+Trước khi có UptimeRobot, 23/12 khoảng 11:10 (GMT+7), máy test ở Việt Nam:
+  GET /health -> 200 trong 12.74 s   (server đang khởi động lại)
+
+Sau khi tạo monitor UptimeRobot (HTTP(s), /health, mỗi 5 phút, tạo lúc khoảng 11:13):
+  UptimeRobot: Up, 100%, 0 sự cố; lần kiểm tra đầu 1690 ms, sau đó 823 ms (đo từ châu Âu)
+  Máy test ở Việt Nam, 5 lần liên tiếp, khoảng 11:31:
+    200 total=0.375s  connect=0.194s tls=0.260s
+    200 total=0.399s  connect=0.086s tls=0.150s
+    200 total=0.326s  connect=0.121s tls=0.174s
+    200 total=0.514s  connect=0.064s tls=0.117s
+    200 total=0.337s  connect=0.126s tls=0.178s
+  Sau khi deploy PR #22 (khoảng 11:39): /health 0.30-0.54 s; POST /metadata (YouTube) 200 trong 0.71 s
+
+Ghi chú: thời gian của UptimeRobot đo từ châu Âu tới server ở Singapore nên cao hơn người dùng ở Việt Nam.
+
+## 2. Dung lượng APK (I-03)
+
+Đo bằng `unzip -lv` trên APK tải từ EAS.
+
+Trước (build 5387e41d, 22/12, 4 ABI, thư viện native không nén): 116 365 274 byte (116 MB)
+  lib/x86_64      28.1 MB
+  lib/x86         28.0 MB
+  lib/arm64-v8a   26.6 MB
+  lib/armeabi-v7a 18.2 MB
+  dex 5.6 MB, res 3.2 MB, JS bundle 3.4 MB, resources.arsc 1.8 MB (phần còn lại 14.2 MB)
+
+Ước tính trước khi sửa (nén thư viện từng ABI bằng gzip -6):
+  arm64-v8a 26.6 -> 9.3 MB, armeabi-v7a 18.2 -> 8.1 MB, x86_64 28.1 -> 9.9 MB, x86 28.0 -> 10.2 MB
+  Bỏ x86 + nén: khoảng 42 MB
+
+Sau (build c34df614, main 2fa5b6b, PR #8: buildArchs arm64-v8a/armeabi-v7a/x86_64, useLegacyPackaging):
+  41 750 716 byte (41.8 MB); không còn lib/x86/; libreactnative.so (arm64) 7.0 MB -> 2.4 MB trong APK (Deflate)
+
+## 3. Thông báo nhắc trễ (I-04)
+
+Trước (build c34df614): tester đặt nhắc, thông báo đến trễ khoảng 1 phút.
+Manifest sau prebuild không có SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM, nên expo-notifications
+(ExpoSchedulingDelegate.setupAlarm) dùng AlarmManagerCompat.setAndAllowWhileIdle (không chính xác).
+Sau khi sửa (PR #11): manifest có USE_EXACT_ALARM và SCHEDULE_EXACT_ALARM -> setExactAndAllowWhileIdle.
+Kết quả trên máy thật: (điền sau khi cài build 3b289400)
