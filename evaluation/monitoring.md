@@ -7,7 +7,8 @@
 | Công cụ | Dùng để | Cấu hình |
 |---|---|---|
 | Firebase Analytics | Event hành vi (bảng ở `docs/decisions.md` mục 7) | Project `savecue-ec421`, app `com.savecue.app`; tham số phải đăng ký custom definitions: [firebase-custom-definitions.md](firebase-custom-definitions.md) |
-| Firebase Crashlytics | Crash, lỗi nghiêm trọng | |
+| Firebase Crashlytics | Crash, lỗi nghiêm trọng | Cùng project `savecue-ec421`; báo cáo crash gửi ở lần mở app tiếp theo |
+| UptimeRobot | Uptime của API `/health`, mỗi 5 phút; đồng thời giữ server Render không ngủ (xem I-01 trong [improvements.md](improvements.md)) | Monitor HTTP(s) `https://savecue-metadata.onrender.com/health`, báo email khi sập. Đo từ châu Âu nên thời gian phản hồi cao hơn người dùng ở Việt Nam: dùng cho uptime, không dùng cho M6 |
 | Log backend (host `savecue-metadata.onrender.com`) | Mã trả về, thời gian xử lý `/metadata` (`metadata_resolved`, `durationMs`) | |
 | Quan sát user test | Bổ sung cho số liệu (đề cho phép) | `user-testing/` |
 
