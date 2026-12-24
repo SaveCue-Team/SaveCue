@@ -6,7 +6,7 @@
 
 **Vai trò trong buổi test**
 - **Người điều phối:** đọc kịch bản, giao task, không chỉ cách làm.
-- **Người ghi chép:** điền [observation-template.md](observation-template.md), bấm giờ.
+- **Người ghi chép:** ghi nhanh lỗi/câu nói đáng chú ý vào sheet user test.
 
 ## Chuẩn bị (trước mỗi buổi)
 
@@ -60,6 +60,6 @@ Gợi ý chỉ được đưa ra sau khi người tham gia bí > 1 phút hoặc 
 
 ## Sau buổi test (nhóm)
 
-- [ ] Lưu ghi chú vào `notes/P#.md`, xóa mọi thông tin nhận dạng
+- [ ] Xuất Google Sheet ra CSV, xóa tên/số điện thoại, đổi thành P1…P5, lưu vào `user-testing/results.csv`
 - [ ] Đổi tên video/ảnh theo mã P#, lưu ngoài repo (Drive của nhóm, chia sẻ giới hạn)
 - [ ] Ghi lỗi mới thành issue, label `found-in-user-test`

@@ -1,85 +1,56 @@
 # Tổng hợp user test
 
-> Dùng cho báo cáo mục 2.6 và đề 4.2, 4.5. Nguồn: `notes/P*.md`, Google Form, Firebase.
+> Dữ liệu gốc: Google Sheet user test, xuất ẩn danh ra [results.csv](results.csv). Mã người tham gia đánh lại P1…P5 theo thứ tự nộp form.
 
 ## 1. Thông tin chung
 
 | | |
 |---|---|
-| Thời gian | __/12 – __/12/2026 |
-| Số người tham gia | __ (ngoài nhóm) |
-| Hình thức | __ trực tiếp, __ online |
-| Thiết bị | __ máy nhóm, __ máy cá nhân; Android __–__ |
-| Phiên bản APK | v______ |
-| Phương pháp | Usability test có task + think-aloud, bảng hỏi SUS, phỏng vấn ngắn, Firebase |
+| Ngày test | 23–24/12/2026 |
+| Số người (ngoài nhóm) | 5, đều là sinh viên, cả 5 đồng ý cho dùng câu trả lời ẩn danh |
+| APK | EAS build `cd356b36` (main `459cd55`) |
+| Cách làm | Làm các task trong [task-script.md](task-script.md), rồi điền Google Form ([questionnaire.md](questionnaire.md)) |
+| Hay lưu nội dung từ | Trình duyệt 5/5, YouTube 3/5, Facebook 2/5, TikTok 1/5 |
 
-| Mã | Đối tượng | Nền tảng hay dùng | Cách lưu hiện tại |
-|---|---|---|---|
-| P1 | | | |
-| P2 | | | |
-| P3 | | | |
-| P4 | | | |
-| P5 | | | |
-
-## 2. Hoàn thành task
-
-| Task | P1 | P2 | P3 | P4 | P5 | Tự làm được (S) | Thời gian trung vị (s) |
-|---|---|---|---|---|---|---:|---:|
-| T1 Lưu từ YouTube | | | | | | _/5 | |
-| T2 Alias + tag | | | | | | _/5 | |
-| T3 Tìm lại | | | | | | _/5 | |
-| T4 Đánh dấu đã xem | | | | | | _/5 | |
-| T5 Đặt nhắc | | | | | | _/5 | |
-| T6 Mở từ thông báo | | | | | | _/5 | |
-| T7 Xóa | | | | | | _/5 | |
-
-S = tự làm · SH = cần gợi ý · F = không làm được
-
-## 3. Bảng hỏi
+## 2. Kết quả chính
 
 | Chỉ số | P1 | P2 | P3 | P4 | P5 | Trung bình |
 |---|---:|---:|---:|---:|---:|---:|
-| SUS (0–100) | | | | | | |
-| U1 Gom một chỗ | | | | | | |
-| U2 Tìm nhanh hơn | | | | | | |
-| U3 Nhắc hữu ích | | | | | | |
-| U4 Alias/tag đáng công | | | | | | |
-| U5 Thông báo không phiền | | | | | | |
-| U6 Yên tâm riêng tư | | | | | | |
-| U7 Hài lòng | | | | | | |
-| Muốn dùng tiếp | | | | | | Có _ · Có thể _ · Không _ |
+| **SUS (0–100)** | 67,5 | 72,5 | 52,5 | 85 | 47,5 | **65,0** (trung vị 67,5) |
+| U1 Gom nội dung một chỗ | 3 | 4 | 3 | 4 | 4 | 3,6 |
+| U2 Tìm lại nhanh hơn | 4 | 4 | 2 | 1 | 3 | 2,8 |
+| U3 Nhắc giúp nhớ xem lại | 3 | 4 | 1 | 3 | 3 | 2,8 |
+| U4 Alias/tag đáng công | 3 | 2 | 3 | 4 | 3 | 3,0 |
+| U5 Thông báo không phiền | 4 | 2 | 3 | 3 | 3 | 3,0 |
+| U6 Yên tâm riêng tư | 3 | 3 | 3 | 3 | 3 | 3,0 |
+| U7 Hài lòng chung | 3 | 4 | 1 | 3 | 3 | 2,8 |
+| Giới thiệu cho bạn (0–10) | 7 | 3 | 2 | 10 | 6 | 5,6 |
 
-## 4. Vấn đề phát hiện
+- SUS cách tính chuẩn: câu lẻ (điểm − 1), câu chẵn (5 − điểm), tổng × 2,5. Mốc trung bình thường dùng là 68, nên **65,0 là hơi dưới trung bình**. Với n = 5 đây chỉ là chỉ báo.
+- U1–U7 thang 1–5. Điểm cao nhất là **U1 (gom một chỗ, 3,6)**: đúng giá trị cốt lõi của app. Thấp nhất là U2, U3, U7 (2,8).
+- Muốn dùng tiếp trong tuần tới: **Có 2 · Có thể 3 · Không 0**.
 
-Xếp theo số người gặp × mức độ.
+## 3. Vấn đề phát hiện
 
-| # | Vấn đề | Bằng chứng (ai, task nào, câu nói) | Số người | Mức độ | Issue | Xử lý |
-|---|---|---|---:|---|---|---|
-| UT-01 | | | _/5 | | # | Sửa ở v__ / Để sau |
-| UT-02 | | | | | | |
+| # | Vấn đề | Ai gặp | Số người | Xử lý |
+|---|---|---|---:|---|
+| UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách, không bấm được | P1, P3 ("overlap các nút") | 2/5 | Ứng viên I-06 (thêm khoảng trống cuối danh sách) |
+| UT-02 | Giao diện rối, màu chói, thanh tìm kiếm chiếm nhiều chỗ | P1, P3 | 2/5 | Issue # |
+| UT-03 | Chưa có chế độ tối | P2, P4 | 2/5 | Để sau (Issue #) |
+| UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | P1 | 1/5 | Issue # |
+| UT-05 | Trên một số máy chỉ nhận thông báo khi mở app | P3 | 1/5 | Issue # (nghi do tối ưu pin của hãng máy) |
+| UT-06 | Tag có ký tự đặc biệt/emoji lưu được nhưng không hiện trên thẻ | P1 | 1/5 | Issue # |
+| UT-07 | Lưu trùng link không có cảnh báo | P1 | 1/5 | Đã có đề xuất trong proposals.md |
+| UT-08 | Không xóa được nhiều mục cùng lúc; không lưu được file ghi âm | P3, P1 | 1/5 mỗi ý | Để sau |
 
-## 5. Điểm tích cực
+## 4. Nhận xét tiêu biểu
 
-| Phát hiện | Bằng chứng |
-|---|---|
-| | |
+- Tính năng hữu ích nhất: **tag** (P1, P3, P4) và **gom nội dung nhiều app vào một chỗ** (P2).
+- "Tags. Vì có thể phân loại nội dung học tập hoặc giải trí… cụ thể hơn để tìm" — P1
+- "Gom bookmark của nhiều ứng dụng vào 1 chỗ. Vì nó tiện" — P2
+- "Giao diện hơi loạn mắt, chưa nhấn mạnh trọng tâm… nên cải thiện bố cục." — P1
+- "Máy tôi phải vào app thì mới thông báo nên nó vô dụng." — P3
 
-## 6. Trích dẫn tiêu biểu (ẩn danh)
+## 5. Giới hạn
 
-> "…" — P_
-
-## 7. So với giả định A1/A2
-
-| Giả định / số liệu khảo sát | Kết quả user test | Kết luận |
-|---|---|---|
-| 53,2% chỉ nhập alias/tag với nội dung quan trọng → alias/tag tùy chọn | | Giữ / Sửa |
-| 42,6% muốn tự đặt nhắc từng nội dung | | |
-| 46,8% lo thông báo làm phiền → nhắc opt-in | | |
-| C1: đổi trạng thái nhanh trên thẻ (A2: 0/3 tự làm được) | T4: _/5 tự làm được | |
-
-## 8. Giới hạn
-
-- Mẫu nhỏ (n = __), mẫu thuận tiện, chủ yếu sinh viên quen nhóm.
-- Thời gian dùng ngắn; chưa đo được thói quen dài hạn.
-- Có người quan sát nên hành vi có thể khác khi dùng một mình.
-- Task có sẵn link, chưa phản ánh việc người dùng tự nhớ lưu trong đời thực.
+Mẫu nhỏ (n = 5), toàn sinh viên, mẫu thuận tiện. Chỉ dùng trong một buổi nên chưa đo được thói quen lâu dài. Form không ghi thời gian làm từng task.
