@@ -31,7 +31,7 @@ SaveCue provides a centralized solution for managing saved content through Andro
 
 | Deliverable | Link |
 |---|---|
-| Android APK (latest release) | _TBD: [SaveCue-Android Releases](https://github.com/SaveCue-Team/SaveCue-Android/releases)_ |
+| Android APK (latest release) | [SaveCue v1.0.0 APK](https://github.com/SaveCue-Team/SaveCue-Android/releases/download/v1.0.0/SaveCue-v1.0.0.apk) ([all releases](https://github.com/SaveCue-Team/SaveCue-Android/releases)) |
 | Backend `/metadata` API | `https://savecue-metadata.onrender.com` (health check: [`/health`](https://savecue-metadata.onrender.com/health)) |
 | Landing page | [savecue-team.github.io/SaveCue-LandingPage](https://savecue-team.github.io/SaveCue-LandingPage/) |
 | Technical decisions | [docs/decisions.md](docs/decisions.md) |
@@ -74,6 +74,8 @@ All project documentation is maintained in the [SaveCue GitHub Wiki](https://git
 | Critical User Flows | [Critical User Flows](https://github.com/SaveCue-Team/SaveCue/wiki/Critical-User-Flows) |
 | Project Plan | [Project Plan](https://github.com/SaveCue-Team/SaveCue/wiki/Project-Plan) |
 | Traceability | [Traceability](https://github.com/SaveCue-Team/SaveCue/wiki/Traceability) |
+| Testing & Evaluation | [Test report](evaluation/test-report.md) · [User testing](evaluation/user-testing/summary.md) · [Improvements](evaluation/improvements.md) |
+| AI Assistance | [AI_ASSISTANCE.md](AI_ASSISTANCE.md) |
 
 ## User Research
 
