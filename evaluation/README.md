@@ -13,9 +13,7 @@ evaluation/
 ├── user-testing/
 │   ├── consent-form.md          # phiếu đồng ý
 │   ├── task-script.md           # kịch bản buổi test + các task
-│   ├── observation-template.md  # phiếu quan sát (copy cho từng người)
 │   ├── questionnaire.md         # nội dung Google Form (SUS + câu hỏi)
-│   ├── notes/                   # P1.md … P5.md (ẩn danh)
 │   └── summary.md               # tổng hợp kết quả user test
 ├── monitoring.md                # số liệu Firebase + phân tích
 ├── firebase-custom-definitions.md # đăng ký tham số event trên Firebase (trước user test)
