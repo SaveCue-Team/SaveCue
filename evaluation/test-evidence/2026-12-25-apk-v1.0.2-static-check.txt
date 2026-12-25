@@ -1,0 +1,25 @@
+APK v1.0.2 — kiểm tĩnh, 25/12/2026 (QA)
+
+Build:     EAS 3b326165-f1a7-4189-8d3a-c30ec2a073d6, profile preview, FINISHED
+Commit:    61d4fc3 (SaveCue-Android main sau PR #18 fix/backlog-n1-n5)
+Release:   https://github.com/SaveCue-Team/SaveCue-Android/releases/tag/v1.0.2 (tag v1.0.2 -> 61d4fc3, Latest)
+File:      SaveCue-v1.0.2.apk, 41.807.368 byte
+SHA-256:   1208f2366d6e00b0dfe5c018ca4a278be94b35fe91be3b4542b08f3975dcef05
+           (bản tải ẩn danh từ GitHub Release cho cùng SHA-256)
+
+AndroidManifest.xml: versionName 1.0.2, versionCode 1
+Chứng chỉ ký (APK Signature Scheme v2), SHA-256:
+  BE61B8BEDA219DCDDD4A7B03EFF0C5281A5B1B1F0D58E316A5D6979E67CE582D  (giống v1.0.0 và v1.0.1 -> cài đè được)
+
+assets/index.android.bundle (Hermes; chuỗi tiếng Việt lưu dạng UTF-16):
+  https://savecue-metadata.onrender.com   có
+  api-only                                có
+  "Bookmark " + nhãn nguồn ("Thiết bị")   có   (N2, tên tạm theo nguồn)
+  keyboardDidShow                         có   (N5)
+  "Về ứng dụng"                           không còn (N3)
+  "Chính sách quyền riêng tư"             không còn (N3)
+  "Nhắc riêng"                            còn, là công tắc nhắc ở màn Thêm/Sửa/Chi tiết; nhãn trên thẻ thông báo đã bỏ (N4)
+
+Backend sau SaveCue PR #34 (deploy Render), POST /metadata:
+  https://www.facebook.com/watch/?v=10153231379946729
+  -> 200, title "How to share with just friends." (trước: "64K lượt xem · 1,3K cảm xúc | How to share with just friends. | Facebook")
