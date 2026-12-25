@@ -2,7 +2,7 @@
 
 > Tổng hợp từ: user test ([user-testing/summary.md](user-testing/summary.md), UT-01…UT-09), góp ý thêm của người dùng, lỗi QA tự phát hiện, báo cáo monitoring ([SaveCue-Android](https://github.com/SaveCue-Team/SaveCue-Android/blob/main/docs/monitoring/monitoring-test-report.md)) và thử API production.
 > Đối chiếu code trên `SaveCue-Android` @ `ae5d16b`. Cập nhật cột **Trạng thái** khi làm xong.
-> **25/12 chiều:** A1–A9 và B1–B5 đã merge vào `main` (`871abeb`) và có trong APK `v1.0.1` (EAS `d7df34b3`). Unit test 236/236 đạt; APK đã kiểm tĩnh ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). "Chờ QA máy" = còn thiếu bước kiểm trên điện thoại.
+> **25/12 chiều:** A1–A9 và B1–B5 đã merge vào `main` (`871abeb`) và có trong APK `v1.0.1` (EAS `d7df34b3`). Unit test 236/236 đạt; APK đã kiểm tĩnh ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). Đã kiểm trên Samsung Android 13: cài đè giữ dữ liệu, A1, A3, A4, A7 và B1–B5 PASS. Nhắc đến đúng 15:24 nhưng không hiện alias; lỗi cập nhật alias sau khi đặt nhắc đã sửa trong v1.0.2 (N1, PR `fix/backlog-n1-n5`), chờ retest. "Chờ QA máy" chỉ áp dụng cho các mục chưa được xác nhận riêng.
 
 **Phụ trách theo vai trò:** UI = maianh183 · Core = danghuyenvu · Nhắc nhở & Monitoring = Thịnh (HacvaVang) · Backend/DevOps · QA
 
@@ -14,13 +14,13 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 
 | # | Vấn đề | Bằng chứng | Nguyên nhân / cách sửa | Công sức | Build lại APK | Người xử lý | QA kiểm lại | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| A1 | Nút "+" che nút trên thẻ cuối danh sách | UT-01 (3/7), góp ý | Danh sách chỉ có `padding: spacing.lg` (`src/screens/HomeScreen.tsx`, style `content`). Thêm `paddingBottom` bằng chiều cao nút | Rất nhỏ | Có | UI – maianh183 | Cuộn xuống cuối, bấm được "Chi tiết" → **I-06** | Chờ QA máy · Android #14 |
+| A1 | Nút "+" che nút trên thẻ cuối danh sách | UT-01 (3/7), góp ý | Danh sách chỉ có `padding: spacing.lg` (`src/screens/HomeScreen.tsx`, style `content`). Thêm `paddingBottom` bằng chiều cao nút | Rất nhỏ | Có | UI – maianh183 | Cuộn xuống cuối, bấm được "Chi tiết" → **I-06** | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
 | A2 | Thông báo luôn hiện "chưa xem" sau khi tắt và mở lại app | QA | Trạng thái đã đọc chỉ lưu trong bộ nhớ (`readNotifications = new Set()`, `src/data/coreBindings.ts`). Lưu bằng `expo-sqlite/kv-store` (có sẵn, không thêm thư viện) | Nhỏ | Có | Core – danghuyenvu (hoặc Thịnh) | Đọc → tắt app → mở lại, vẫn là đã đọc → **I-07** | Chờ QA máy · Android #14 |
-| A3 | Bấm thông báo hoặc bấm xóa bookmark có lúc không có phản ứng | QA, UT-04 | Lỗi bị bỏ qua, không báo cho người dùng (`handlePressNotification`, `handleDeleteBookmark` trong `HomeScreen.tsx`). Nghi do lỗi "Đang xử lý dữ liệu. Vui lòng đợi." khi app đang tải (`libraryStore.ts`). Sửa: hiện lỗi, đợi tải xong rồi thử lại | Nhỏ | Có | UI – maianh183 | QA **tái hiện** trước: xóa ở đâu, bookmark loại gì, có hiện lỗi không | Chờ QA máy · Android #14 (đã tái hiện bằng test: ghi khi đang tải lại bị từ chối) |
-| A4 | Mục "Nhắc riêng" trong tab Thông báo không có tác dụng | QA | Tab chỉ hiện nhắc **đã đến giờ** (`remindAt <= now`); bấm thì có thể gặp lỗi bị bỏ qua như A3. Cần làm rõ: bấm không mở được, hay không thấy nhắc đã đặt | Nhỏ–vừa | Có | Nhắc nhở – Thịnh + UI | QA mô tả lại các bước | Chờ QA máy · Android #14 (cùng nguyên nhân A3) |
+| A3 | Bấm thông báo hoặc bấm xóa bookmark có lúc không có phản ứng | QA, UT-04 | Lỗi bị bỏ qua, không báo cho người dùng (`handlePressNotification`, `handleDeleteBookmark` trong `HomeScreen.tsx`). Nghi do lỗi "Đang xử lý dữ liệu. Vui lòng đợi." khi app đang tải (`libraryStore.ts`). Sửa: hiện lỗi, đợi tải xong rồi thử lại | Nhỏ | Có | UI – maianh183 | QA **tái hiện** trước: xóa ở đâu, bookmark loại gì, có hiện lỗi không | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
+| A4 | Mục "Nhắc riêng" trong tab Thông báo không có tác dụng | QA | Tab chỉ hiện nhắc **đã đến giờ** (`remindAt <= now`); bấm thì có thể gặp lỗi bị bỏ qua như A3. Cần làm rõ: bấm không mở được, hay không thấy nhắc đã đặt | Nhỏ–vừa | Có | Nhắc nhở – Thịnh + UI | QA mô tả lại các bước | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
 | A5 | Xóa bookmark nhưng thông báo đã hiện trên thanh trạng thái vẫn còn; bấm vào thì báo "Bookmark không còn tồn tại." | QA | Chỉ hủy lịch chưa đến giờ (`cancelScheduledNotificationAsync`). Thêm `dismissNotificationAsync` khi xóa | Rất nhỏ | Có | Nhắc nhở – Thịnh | Đợi thông báo hiện → xóa bookmark → thông báo mất | Chờ QA máy · Android #14 |
 | A6 | Facebook/Instagram trả tiêu đề "Đăng nhập hoặc đăng ký để xem" / "Instagram" | Thử API production 25/12 | FB/IG bắt đăng nhập, server nhận trang đăng nhập. Nhận ra tiêu đề kiểu trang đăng nhập → trả `NO_METADATA`, app dùng tên dự phòng và gợi ý đặt alias | Nhỏ | **Không** (deploy Render) | Backend/DevOps | Gọi lại `/metadata` với link `facebook.com/share/v/…`, `instagram.com/p/…`, `instagram.com/reel/…` | **Xong** · SaveCue #27, #29; production trả 422 cho FB/IG trang đăng nhập (25/12) |
-| A7 | Nhập URL sai không ghi event `save_failed` | MON-BUG-01 | Form dừng trước khi gọi phần ghi event (`analyzeUrl` trong `AddBookmarkScreen.tsx`). Gọi `trackSaveFailure` ở nhánh báo lỗi | Rất nhỏ | Có | Monitoring – Thịnh | Kiểm trong DebugView → cập nhật M1 | Chờ QA máy · Android #14 (kiểm DebugView) |
+| A7 | Nhập URL sai không ghi event `save_failed` | MON-BUG-01 | Form dừng trước khi gọi phần ghi event (`analyzeUrl` trong `AddBookmarkScreen.tsx`). Gọi `trackSaveFailure` ở nhánh báo lỗi | Rất nhỏ | Có | Monitoring – Thịnh | Kiểm trong DebugView → cập nhật M1 | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
 | A8 | Chưa xin quyền thông báo khi mở app | Góp ý, QA | Hiện app chỉ hỏi khi đặt nhắc lần đầu. Thêm màn giới thiệu ở lần mở đầu, có nút "Bật thông báo" và "Để sau". Không bật hộp hỏi quyền ngay, vì bị từ chối 2 lần thì Android không cho hỏi lại | Vừa | Có | Nhắc nhở – Thịnh + UI | Cài mới → mở app → thấy màn giới thiệu | Chờ QA máy · Android #14 |
 | A9 | Bài Facebook lưu với tiêu đề là mã cuối URL (ví dụ "1Bwxg9HByr") dù server trả được tiêu đề thật | QA, ảnh chụp 25/12 | App lưu tên tạm lấy từ URL như tiêu đề thật; `applyMetadata` dùng `COALESCE(title, ?)` nên tiêu đề lấy về bị bỏ qua. Sửa: không lưu tên tạm (`title = null`), giao diện vẫn hiện tên tạm (P-31) | Rất nhỏ | Có | Core – QA | Lưu link FB có tiêu đề công khai → thẻ đổi sang tiêu đề thật. Bookmark cũ giữ tên cũ | Chờ QA máy · Android #15 |
 
@@ -28,11 +28,11 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 
 | # | Vấn đề | Cách sửa | Người xử lý | Trạng thái |
 |---|---|---|---|---|
-| B1 | Filter "Tất cả" thừa | Bỏ "Tất cả", bấm để chọn/bỏ chọn; không chọn gì nghĩa là lấy tất cả | UI – maianh183 | Chờ QA máy · Android #16 |
-| B2 | Xóa tag đang được dùng mà không có cảnh báo | Hiện "Tag đang dùng ở N bookmark", cho chọn gỡ hoặc hủy | UI + Core | Chờ QA máy · Android #16 |
-| B3 | Phần search, filter và thẻ thống kê chiếm gần hết màn hình | Thu gọn filter thành một nút mở bảng chọn (chưa cần màn riêng) | UI – maianh183 | Chờ QA máy · Android #16 |
-| B4 | Mở từ Chia sẻ phải bấm "Lấy thông tin liên kết" mới thấy tiêu đề/ảnh | Tự gọi `/metadata` khi màn Thêm mở từ Chia sẻ, hiện khung xám khi chờ; nút Lưu không chờ API | UI – maianh183 | Chờ QA máy · Android #16 |
-| B5 | Ảnh thẻ dùng `Image` của React Native, không lưu đệm ra đĩa | Đổi sang `expo-image` (đã có trong `package.json`): lưu đệm, ảnh tạm, hiệu ứng hiện dần | UI – maianh183 | Chờ QA máy · Android #16 |
+| B1 | Filter "Tất cả" thừa | Bỏ "Tất cả", bấm để chọn/bỏ chọn; không chọn gì nghĩa là lấy tất cả | UI – maianh183 | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
+| B2 | Xóa tag đang được dùng mà không có cảnh báo | Hiện "Tag đang dùng ở N bookmark", cho chọn gỡ hoặc hủy | UI + Core | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
+| B3 | Phần search, filter và thẻ thống kê chiếm gần hết màn hình | Thu gọn filter thành một nút mở bảng chọn (chưa cần màn riêng) | UI – maianh183 | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
+| B4 | Mở từ Chia sẻ phải bấm "Lấy thông tin liên kết" mới thấy tiêu đề/ảnh | Tự gọi `/metadata` khi màn Thêm mở từ Chia sẻ, hiện khung xám khi chờ; nút Lưu không chờ API | UI – maianh183 | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
+| B5 | Ảnh thẻ dùng `Image` của React Native, không lưu đệm ra đĩa | Đổi sang `expo-image` (đã có trong `package.json`): lưu đệm, ảnh tạm, hiệu ứng hiện dần | UI – maianh183 | **Xong** · PASS trên Samsung Android 13 (25/12, người kiểm thử xác nhận) |
 
 ## C. Chưa sửa bây giờ (ghi issue, đưa vào kế hoạch bảo trì)
 
@@ -76,4 +76,5 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 | 25/12 | QA | Thêm B4, B5, C16, C17 (lấy metadata khi thêm, lazy load ảnh) |
 | 25/12 | QA | Thêm A9. A1–A9: SaveCue-Android #14, #15; A6: SaveCue #27, #29 (đã deploy) |
 | 25/12 | QA | B1–B5: SaveCue-Android #16; gỡ xung đột với A9 (tên tạm không bao giờ được lưu) |
-| 25/12 | QA | Build APK `v1.0.1` từ `main` @ `871abeb`; kiểm tĩnh APK và API production. Chưa test trên máy |
+| 25/12 | QA | Build APK `v1.0.1` từ `main` @ `871abeb`; kiểm tĩnh APK và API production. Chưa test trên máy tại thời điểm build; kết quả bổ sung ở dòng sau |
+| 25/12 | QA | Bổ sung kết quả Samsung Android 13 theo xác nhận người kiểm thử: cài đè giữ dữ liệu; A1, A3, A4, A7, B1–B5 PASS; nhắc đúng 15:24 nhưng không hiện alias. |

@@ -21,9 +21,9 @@ I-06 đến I-08: vấn đề từ user test (24/12) và QA, đã sửa trong v1
 | I-02 | Vượt rate limit bằng header `X-Forwarded-For` giả; trang nguồn chậm trả 422 thay vì 504 | api-tests.md N4, N2 | Trung bình | Đã sửa (SaveCue PR #18) | — |
 | I-03 | APK 116 MB | Phân tích APK bằng `unzip -lv` | Trung bình | Đã sửa (SaveCue-Android PR #8) | — |
 | I-04 | Thông báo nhắc đến trễ khoảng 1 phút | Test trên máy thật (TC-REM) | Trung bình | Đã sửa; kiểm lại đạt 3/3 theo phút (SaveCue-Android PR #11) | — |
-| I-05 | Thông báo nhắc giống nhau cho mọi bookmark, tiếng Anh | Test trên máy thật | Trung bình | Đã sửa; xác minh một phần nội dung trên máy (SaveCue-Android PR #11) | — |
-| I-06 | Nút "+" nổi che nút "Chi tiết" của thẻ cuối danh sách | UT-01 (3/7: P1, P3, P6), góp ý | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
-| I-07 | Thông báo luôn hiện "chưa xem" sau khi mở lại app; bấm thông báo hoặc xóa bookmark có lúc không phản ứng; thông báo của bookmark đã xóa vẫn còn | UT-04 (1/7), QA | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
+| I-05 | Thông báo nhắc giống nhau cho mọi bookmark, tiếng Anh | Test trên máy thật | Trung bình | Đã sửa nội dung ban đầu (SaveCue-Android PR #11); lỗi alias sau khi đặt nhắc đã sửa trong v1.0.2 (N1, PR `fix/backlog-n1-n5`), chờ retest bản sửa | — |
+| I-06 | Nút "+" nổi che nút "Chi tiết" của thẻ cuối danh sách | UT-01 (3/7: P1, P3, P6), góp ý | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14); A1 PASS trên Samsung Android 13 | — |
+| I-07 | Thông báo luôn hiện "chưa xem" sau khi mở lại app; bấm thông báo hoặc xóa bookmark có lúc không phản ứng; thông báo của bookmark đã xóa vẫn còn | UT-04 (1/7), QA | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14); A3/A4 PASS trên Samsung Android 13, A2/A5 chờ kiểm riêng | — |
 | I-08 | Bài Facebook/Instagram có tiêu đề sai ("Facebook", "Đăng nhập…", hoặc mã cuối URL) | Thử API production, ảnh chụp QA 25/12 | Thấp | Đã sửa: backend SaveCue #27, #29 (đã deploy); app SaveCue-Android #15 | — |
 | I-09 | Chưa đăng ký Custom Definitions trước khi thu dữ liệu | M2, M3; [ảnh cấu hình](monitoring-evidence/firebase-custom-definitions-before.webp) | Trung bình | Đề xuất cấu hình; chưa xác nhận hoàn tất | Chưa tạo |
 | I-10 | URL sai định dạng bị UI chặn nhưng không có event `save_failed` trong lượt test | MON-E; [ảnh validation](monitoring-evidence/E07a-error-monitoring.webp) | Trung bình | Đã sửa (backlog A7, SaveCue-Android #14); đã quan sát tracking và hồi quy trên APK đang test | — |
@@ -92,7 +92,7 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 
 **Chi tiết retest I-04 (25/12/2026)**
 
-Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiên bản APK được ADB báo trong phiên kiểm thử là 1.0.0 (versionCode 1); chưa đối chiếu commit của APK với bản phát hành v1.0.1. Không suy rộng kết quả sang Android 13 hoặc các thiết bị khác.
+Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. APK trên máy Thịnh thuộc v1.0.1 hoặc mới hơn: DebugView ghi nhận `save_failed` với `reason=invalid_url`, hành vi được bổ sung từ bản sửa A7 trong v1.0.1. File APK v1.0.1 đã kiểm tra cũng có `versionName=1.0.0`, `versionCode=1`, nên hai giá trị này không phân biệt được các bản phát hành. Không suy rộng kết quả sang Android 13 hoặc các thiết bị khác.
 
 | Test case | Nguồn | Giờ hẹn | Giờ quan sát | Kết quả |
 |---|---|---|---|---|
@@ -110,9 +110,9 @@ Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiê
 | **Bằng chứng trước khi sửa** | Test trên máy thật; ảnh hưởng tới M4 (`reminder_opened` / `reminder_set`) |
 | **Nguyên nhân** | Nội dung thông báo cố định trong `notificationService.ts` |
 | **Giải pháp** | Tiêu đề = alias hoặc tên nội dung; nội dung = "Đến giờ xem lại · nguồn · #tag"; kênh Android "Nhắc xem lại" |
-| **Thực hiện** | SaveCue-Android PR #11 (`38947d6`), 4 test mới |
+| **Thực hiện** | SaveCue-Android PR #11 (`38947d6`), 4 test mới; lỗi cập nhật alias/tag sau khi đặt nhắc: **đã sửa trong v1.0.2**, N1 của [PR `fix/backlog-n1-n5`](https://github.com/SaveCue-Team/SaveCue-Android/pulls?q=is%3Apr+head%3Afix%2Fbacklog-n1-n5) |
 | **Cách kiểm lại** | Đặt nhắc cho bookmark có alias và tag; so với user test (T5/T6) |
-| **Kết quả sau khi sửa** | Xác minh một phần: ảnh trước đó hiển thị “Cs2” và “Đến giờ xem lại · YouTube”; retest 25/12 hiển thị “Zzzzz”, “Đến giờ xem lại · Facebook”, tiêu đề YouTube trong app và tiêu đề Web trên màn hình khóa. Nội dung tiếng Việt và phân biệt bookmark đạt; chưa xác minh tag, fallback đầy đủ, nguồn Web trong thông báo mở rộng và điều hướng khi nhấn. |
+| **Kết quả sau khi sửa** | Xác minh một phần: ảnh trước đó hiển thị “Cs2” và “Đến giờ xem lại · YouTube”; retest 25/12 hiển thị “Zzzzz”, “Đến giờ xem lại · Facebook”, tiêu đề YouTube trong app và tiêu đề Web trên màn hình khóa. Nội dung tiếng Việt và phân biệt bookmark đạt trong phiên Xiaomi; chưa xác minh tag, fallback đầy đủ, nguồn Web trong thông báo mở rộng và điều hướng khi nhấn. Trên Samsung Android 13, nhắc đến đúng 15:24 nhưng không hiện alias. Lỗi cập nhật alias sau khi đặt nhắc đã sửa trong v1.0.2 (N1, PR `fix/backlog-n1-n5`); chưa có kết quả retest v1.0.2. |
 | **Ảnh trước / sau** | [Thông báo YouTube trước retest](monitoring-evidence/E04a-android-notification.webp), [Facebook](monitoring-evidence/I04-03-background.webp), [YouTube trong app](monitoring-evidence/I04-02-foreground.webp), [Web trên màn hình khóa](monitoring-evidence/I04-04-lockscreen.webp). Chưa có ảnh trước sửa trong bộ minh chứng này. |
 | **Người phụ trách** | QA và đánh giá, Nhắc nhở và monitoring |
 
@@ -126,7 +126,7 @@ Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiê
 | **Giải pháp** | Thêm `paddingBottom: 58 + spacing.lg * 2` để thẻ cuối cuộn lên trên nút |
 | **Thực hiện** | SaveCue-Android PR #14 (backlog A1), v1.0.0 → v1.0.1 |
 | **Cách kiểm lại** | Lưu ≥ 5 bookmark, cuộn xuống cuối, bấm được "Chi tiết" của thẻ cuối mà không chạm nút "+" |
-| **Kết quả sau khi sửa** | Code đã có trong APK v1.0.1. _(Kiểm trên máy: điền sau)_ |
+| **Kết quả sau khi sửa** | Code đã có trong APK v1.0.1; A1 PASS trên Samsung Android 13 theo xác nhận của người kiểm thử. |
 | **Ảnh trước / sau** | _(chụp màn hình cuối danh sách trên v1.0.0 và v1.0.1)_ |
 | **Người phụ trách** | UI (maianh183), QA và đánh giá |
 
@@ -140,7 +140,7 @@ Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiê
 | **Giải pháp** | (1) Lưu id đã đọc bằng `expo-sqlite/kv-store` (P-28). (2) Ghi thì đợi lần tải đang chạy xong (P-30); lỗi còn lại hiện bằng hộp thoại; bấm thông báo của bookmark đã xóa thì báo rõ "Bookmark của thông báo này đã bị xóa". (3) Gọi `dismissNotificationAsync` khi xóa |
 | **Thực hiện** | SaveCue-Android PR #14 (backlog A2, A3, A4, A5), 4 test mới; một test **thất bại khi bỏ bản sửa** của (2) |
 | **Cách kiểm lại** | Đọc 1 thông báo → tắt hẳn app → mở lại: vẫn là đã đọc. Lưu link rồi xóa ngay khi thẻ vừa có tiêu đề: xóa được. Đợi thông báo nhắc hiện → xóa bookmark: thông báo mất |
-| **Kết quả sau khi sửa** | Unit test 236/236 đạt ([log](test-evidence/2026-12-25-android-jest.txt)); chuỗi giao diện mới có trong APK ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). _(Kiểm trên máy: điền sau)_ |
+| **Kết quả sau khi sửa** | Unit test 236/236 đạt ([log](test-evidence/2026-12-25-android-jest.txt)); chuỗi giao diện mới có trong APK ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). Kiểm trên Samsung Android 13: A3 và A4 PASS theo xác nhận của người kiểm thử; A2 (giữ trạng thái đã đọc) và A5 (gỡ thông báo khi xóa) chờ kiểm riêng. |
 | **Ảnh trước / sau** | _(tab Thông báo trước / sau khi mở lại app)_ |
 | **Người phụ trách** | Core (danghuyenvu), Nhắc nhở và monitoring (Thịnh), QA và đánh giá |
 
@@ -173,7 +173,7 @@ Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiê
 - **Giải pháp:** ghi nhận `save_failed` với `entry` phù hợp và `reason=invalid_url` khi thao tác lưu bị từ chối, tránh ghi trùng hoặc ghi theo từng ký tự. Không gửi URL thô. URL đúng định dạng nhưng không truy cập được vẫn có thể lưu theo thiết kế local-first; lỗi metadata là sự kiện riêng.
 - **Kiểm lại:** nhập URL sai, nhấn lưu, xác minh UI từ chối và DebugView nhận đúng một event; kiểm tra lại luồng lưu hợp lệ.
 - **Thực hiện:** backlog A7, SaveCue-Android PR #14: khi bấm Lưu với URL sai, gọi `trackSaveFailure(new InvalidUrlError(), entry)`; màn mở từ Chia sẻ truyền `entry="share"`. Có trong APK v1.0.1.
-- **Kết quả:** **Đã kiểm lại ngày 25/12/2026:** UI từ chối URL sai; DebugView ghi `save_failed` lúc 15:33:46 và 15:33:52, với `reason=invalid_url` quan sát được. Lưu `https://example.com` ghi `save_success` lúc 15:37:02, `entry=manual` (PASS hồi quy tracking). Người kiểm thử xác nhận hoàn thành các bước bổ sung, nhưng chưa cung cấp ảnh riêng của `save_failed.entry` hoặc số lần nhấn để đối chiếu chống trùng. ADB báo APK 1.0.0 (1); chưa xác minh commit/build của APK này. Kết luận: đã xác minh lỗi tracking chính và hồi quy; các tiêu chí phụ chưa có minh chứng độc lập. M1 lịch sử = 66/(66+2) = 97,06% giữ nguyên, có thể cao hơn thực tế; không gộp event DebugView mới vào số liệu lịch sử.
+- **Kết quả:** **Đã kiểm lại ngày 25/12/2026:** UI từ chối URL sai; DebugView ghi `save_failed` lúc 15:33:46 và 15:33:52, với `reason=invalid_url` quan sát được. Lưu `https://example.com` ghi `save_success` lúc 15:37:02, `entry=manual` (PASS hồi quy tracking). Người kiểm thử xác nhận hoàn thành các bước bổ sung, nhưng chưa cung cấp ảnh riêng của `save_failed.entry` hoặc số lần nhấn để đối chiếu chống trùng. APK trên máy Thịnh thuộc v1.0.1 hoặc mới hơn: DebugView ghi nhận `save_failed` với `reason=invalid_url`, hành vi được bổ sung từ bản sửa A7 trong v1.0.1. File APK v1.0.1 đã kiểm tra cũng có `versionName=1.0.0`, `versionCode=1`, nên hai giá trị này không phân biệt được các bản phát hành. Kết luận: đã xác minh lỗi tracking chính và hồi quy; các tiêu chí phụ chưa có minh chứng độc lập. M1 lịch sử = 66/(66+2) = 97,06% giữ nguyên, có thể cao hơn thực tế; không gộp event DebugView mới vào số liệu lịch sử.
 - **Minh chứng:** Trước: [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [báo cáo event](monitoring-evidence/firebase-events-overview.webp). Sau: [UI từ chối URL](monitoring-evidence/I10-01-validation-after.webp), [save_failed và reason](monitoring-evidence/I10-02-save-failed-reason.webp), [save_success hồi quy](monitoring-evidence/I10-03-save-success-regression.webp).
 
 ### I-11 — Xác minh Crashlytics chủ động (đề xuất)
@@ -206,10 +206,10 @@ Mỗi mục phải có issue trên GitHub kèm hướng giải quyết.
 | 1 | Từ chối quyền thông báo khi **tạo** bookmark có giờ nhắc thì cả bookmark không được lưu; thông báo lỗi bằng tiếng Anh | # | Lưu bookmark trước, báo riêng lỗi nhắc bằng tiếng Việt kèm nút mở Cài đặt | Người dùng mất dữ liệu vừa nhập |
 | 2 | Một số trang (VnExpress, Spiderum) chặn IP máy chủ nên không có tiêu đề tự động (N3) | # | Gợi ý người dùng đặt alias; thử lấy metadata từ phía app khi server bị chặn | Gặp thường với báo Việt Nam |
 | 3 | TikTok không có thumbnail (N1) | # | Dùng ảnh mặc định theo nguồn | Chỉ ảnh hưởng hiển thị |
-| 4 | Đổi alias/tag sau khi đặt nhắc thì thông báo vẫn hiện tên cũ | # | Lên lịch lại thông báo khi sửa bookmark có `remindAt` | Ít gặp |
+| 4 | Đổi alias/tag sau khi đặt nhắc thì thông báo vẫn hiện tên cũ | [PR `fix/backlog-n1-n5`](https://github.com/SaveCue-Team/SaveCue-Android/pulls?q=is%3Apr+head%3Afix%2Fbacklog-n1-n5) | **Đã sửa trong v1.0.2** — N1: lên lịch lại thông báo khi sửa bookmark có `remindAt` | Chờ retest v1.0.2; không còn là mục chưa sửa |
 | 5 | Trong sheet chia sẻ của YouTube, SaveCue chỉ hiện sau khi bấm "Khác/More" | # | Hướng dẫn trên landing page hoặc lần mở app đầu tiên | Do YouTube dùng sheet riêng, app không đổi được |
 | 6 | Thiếu Custom Definitions (I-09) | Chưa tạo | Cấu hình và xác minh event mới | Đo M2/M3 chính xác hơn |
-| 7 | Hoàn thiện minh chứng phụ I-10 và định danh APK | — | Lưu ảnh `entry` của `save_failed`, đối chiếu số lần nhấn với số event, kiểm tra commit/build APK | Tracking chính đã xác minh; không suy ra M1 lịch sử đã hết sai lệch |
+| 7 | Hoàn thiện minh chứng phụ I-10 | — | Lưu ảnh `entry` của `save_failed`, đối chiếu số lần nhấn với số event | Tracking chính đã xác minh; không suy ra M1 lịch sử đã hết sai lệch |
 | 8 | Chưa kiểm thử Crashlytics chủ động (I-11) | Chưa tạo | Test trên build riêng | Xác minh khả năng thu lỗi |
 
 ## 5. Bảo trì
