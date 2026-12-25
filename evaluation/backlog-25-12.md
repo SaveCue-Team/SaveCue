@@ -29,6 +29,8 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 | B1 | Filter "Tất cả" thừa | Bỏ "Tất cả", bấm để chọn/bỏ chọn; không chọn gì nghĩa là lấy tất cả | UI – maianh183 | Chưa làm |
 | B2 | Xóa tag đang được dùng mà không có cảnh báo | Hiện "Tag đang dùng ở N bookmark", cho chọn gỡ hoặc hủy | UI + Core | Chưa làm |
 | B3 | Phần search, filter và thẻ thống kê chiếm gần hết màn hình | Thu gọn filter thành một nút mở bảng chọn (chưa cần màn riêng) | UI – maianh183 | Chưa làm |
+| B4 | Mở từ Chia sẻ phải bấm "Lấy thông tin liên kết" mới thấy tiêu đề/ảnh | Tự gọi `/metadata` khi màn Thêm mở từ Chia sẻ, hiện khung xám khi chờ; nút Lưu không chờ API | UI – maianh183 | Chưa làm |
+| B5 | Ảnh thẻ dùng `Image` của React Native, không lưu đệm ra đĩa | Đổi sang `expo-image` (đã có trong `package.json`): lưu đệm, ảnh tạm, hiệu ứng hiện dần | UI – maianh183 | Chưa làm |
 
 ## C. Chưa sửa bây giờ (ghi issue, đưa vào kế hoạch bảo trì)
 
@@ -49,12 +51,14 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 | C13 | Khó tìm lại nhắc khi đã lưu nhiều; sắp xếp theo trạng thái | UT-09 (1/7) | Tính năng mới | Lọc "Có nhắc", sắp xếp theo trạng thái | UI | # |
 | C14 | Không lưu được file ghi âm | UT-08 (1/7) | Ngoài phạm vi MVP | Thêm loại file audio | Core | # |
 | C15 | Crashlytics chưa được xác minh nhận lỗi thật | MON-VERIFY-02 | Cần bản build riêng để gây lỗi thử | Gửi lỗi non-fatal trên bản test | Monitoring | # |
+| C16 | Nhập URL tay phải bấm nút mới lấy metadata; sau khi lưu app gọi `/metadata` lần nữa | QA đọc code | Cần test để không ghi đè tiêu đề người dùng đã sửa | Gọi sau khi ngừng gõ ~600 ms; bỏ lần gọi ngầm nếu đã có tiêu đề và ảnh | UI + Core | # |
+| C17 | Danh sách không lazy load: `ScrollView` + `.map()` vẽ mọi thẻ và tải mọi ảnh cùng lúc | QA đọc code | Phải tách phần đầu trang thành `ListHeaderComponent`, dễ lỗi giao diện sát hạn | Đổi sang `FlatList` | UI | # |
 
 ## Log phân công
 
 | Người | Việc ngày 25/12 |
 |---|---|
-| maianh183 (UI) | A1, A3; cùng làm A4, A8; B1, B3 nếu còn thời gian |
+| maianh183 (UI) | A1, A3; cùng làm A4, A8; B1, B3, B4, B5 nếu còn thời gian |
 | danghuyenvu (Core) | A2; B2 nếu còn thời gian |
 | Thịnh (Nhắc nhở & Monitoring) | A4, A5, A7, A8; số liệu Firebase cho M1–M8 trong [monitoring.md](monitoring.md) |
 | Backend/DevOps | A6 và deploy Render; build APK `v1.0.1` sau khi PR Android merge, tạo GitHub Release |
@@ -67,3 +71,4 @@ Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, 
 | Thời gian | Ai | Nội dung |
 |---|---|---|
 | 25/12 | QA | Tạo backlog từ user test (n = 7), góp ý thêm và đối chiếu code |
+| 25/12 | QA | Thêm B4, B5, C16, C17 (lấy metadata khi thêm, lazy load ảnh) |
