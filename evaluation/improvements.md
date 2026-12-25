@@ -22,7 +22,9 @@ Từ I-06 trở đi: vấn đề phát hiện trong user test (24/12) và Fireba
 | I-03 | APK 116 MB | Phân tích APK bằng `unzip -lv` | Trung bình | Đã sửa (SaveCue-Android PR #8) | — |
 | I-04 | Thông báo nhắc đến trễ khoảng 1 phút | Test trên máy thật (TC-REM) | Trung bình | Đã sửa, chờ kiểm lại trên máy (SaveCue-Android PR #11) | — |
 | I-05 | Thông báo nhắc giống nhau cho mọi bookmark, tiếng Anh | Test trên máy thật | Trung bình | Đã sửa, chờ kiểm lại trên máy (SaveCue-Android PR #11) | — |
-| I-06 | | UT-__, M__, TC-__ | | Sửa trong v__ | # |
+| I-06 | Nút "+" nổi che nút "Chi tiết" của thẻ cuối danh sách | UT-01 (3/7: P1, P3, P6), góp ý | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
+| I-07 | Thông báo luôn hiện "chưa xem" sau khi mở lại app; bấm thông báo hoặc xóa bookmark có lúc không phản ứng; thông báo của bookmark đã xóa vẫn còn | UT-04 (1/7), QA | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
+| I-08 | Bài Facebook/Instagram có tiêu đề sai ("Facebook", "Đăng nhập…", hoặc mã cuối URL) | Thử API production, ảnh chụp QA 25/12 | Thấp | Đã sửa: backend SaveCue #27, #29 (đã deploy); app SaveCue-Android #15 | — |
 
 ## 3. Cải tiến đã thực hiện
 
@@ -98,6 +100,48 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 | **Kết quả sau khi sửa** | _(điền sau khi test trên máy)_ |
 | **Ảnh trước / sau** | _(ảnh thông báo trước / sau)_ |
 | **Người phụ trách** | QA và đánh giá, Nhắc nhở và monitoring |
+
+### I-06 — Nút "+" không còn che thẻ cuối danh sách
+
+| | |
+|---|---|
+| **Vấn đề** | Nút "+" nổi ở góc dưới che nút "Chi tiết" và nút xóa của thẻ cuối cùng |
+| **Bằng chứng trước khi sửa** | User test 24/12: **3/7** người (P1, P3, P6) nêu ở câu hỏi mở; góp ý thêm cùng nội dung ([user-testing/summary.md](user-testing/summary.md), UT-01) |
+| **Nguyên nhân** | Danh sách chỉ có `padding: spacing.lg`, không chừa chỗ cho nút nổi cao 58 px (`HomeScreen.tsx`, style `content`) |
+| **Giải pháp** | Thêm `paddingBottom: 58 + spacing.lg * 2` để thẻ cuối cuộn lên trên nút |
+| **Thực hiện** | SaveCue-Android PR #14 (backlog A1), v1.0.0 → v1.0.1 |
+| **Cách kiểm lại** | Lưu ≥ 5 bookmark, cuộn xuống cuối, bấm được "Chi tiết" của thẻ cuối mà không chạm nút "+" |
+| **Kết quả sau khi sửa** | Code đã có trong APK v1.0.1. _(Kiểm trên máy: điền sau)_ |
+| **Ảnh trước / sau** | _(chụp màn hình cuối danh sách trên v1.0.0 và v1.0.1)_ |
+| **Người phụ trách** | UI (maianh183), QA và đánh giá |
+
+### I-07 — Thông báo trong app giữ trạng thái và luôn có phản hồi
+
+| | |
+|---|---|
+| **Vấn đề** | (1) Thông báo đã đọc lại thành "chưa xem" sau khi tắt mở app. (2) Bấm thông báo hoặc bấm xóa bookmark có lúc không có phản ứng gì. (3) Xóa bookmark nhưng thông báo trên thanh trạng thái vẫn còn, bấm vào báo "không tồn tại" |
+| **Bằng chứng trước khi sửa** | UT-04 (1/7): "mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo không tìm thấy nội dung". QA tái hiện cả 3 ý trên v1.0.0 |
+| **Nguyên nhân** | (1) Trạng thái đã đọc chỉ nằm trong bộ nhớ (`new Set()` trong `coreBindings.ts`). (2) `LibraryStore.write()` từ chối ghi khi danh sách đang tải lại sau khi metadata về ("Đang xử lý dữ liệu"), và màn hình bỏ qua lỗi đó. (3) Khi xóa chỉ hủy lịch chưa đến giờ, không gỡ thông báo đã hiện |
+| **Giải pháp** | (1) Lưu id đã đọc bằng `expo-sqlite/kv-store` (P-28). (2) Ghi thì đợi lần tải đang chạy xong (P-30); lỗi còn lại hiện bằng hộp thoại; bấm thông báo của bookmark đã xóa thì báo rõ "Bookmark của thông báo này đã bị xóa". (3) Gọi `dismissNotificationAsync` khi xóa |
+| **Thực hiện** | SaveCue-Android PR #14 (backlog A2, A3, A4, A5), 4 test mới; một test **thất bại khi bỏ bản sửa** của (2) |
+| **Cách kiểm lại** | Đọc 1 thông báo → tắt hẳn app → mở lại: vẫn là đã đọc. Lưu link rồi xóa ngay khi thẻ vừa có tiêu đề: xóa được. Đợi thông báo nhắc hiện → xóa bookmark: thông báo mất |
+| **Kết quả sau khi sửa** | Unit test 236/236 đạt ([log](test-evidence/2026-12-25-android-jest.txt)); chuỗi giao diện mới có trong APK ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). _(Kiểm trên máy: điền sau)_ |
+| **Ảnh trước / sau** | _(tab Thông báo trước / sau khi mở lại app)_ |
+| **Người phụ trách** | Core (danghuyenvu), Nhắc nhở và monitoring (Thịnh), QA và đánh giá |
+
+### I-08 — Tiêu đề bài Facebook/Instagram
+
+| | |
+|---|---|
+| **Vấn đề** | Bài FB/IG lưu với tiêu đề "Facebook", "Đăng nhập hoặc đăng ký để xem", hoặc mã cuối URL như "1Bwxg9HByr" |
+| **Bằng chứng trước khi sửa** | Gọi `/metadata` production 25/12: link FB/IG trả 200 với tiêu đề trang đăng nhập. Ảnh chụp QA: thẻ FB có tiêu đề "1Bwxg9HByr" trong khi server trả được tiêu đề thật |
+| **Nguyên nhân** | (1) FB/IG trả trang đăng nhập cho máy chủ. (2) App lưu tên tạm lấy từ URL như tiêu đề thật; `COALESCE(title, ?)` giữ tiêu đề đã có nên tiêu đề lấy về bị bỏ qua |
+| **Giải pháp** | (1) Backend nhận ra tiêu đề trang đăng nhập (chỉ với domain FB/IG, khớp từ đầu chuỗi) và trả 422 `NO_METADATA`. (2) App không lưu tên tạm (`title = null`), giao diện vẫn hiện tên tạm (P-31) |
+| **Thực hiện** | SaveCue PR #27, #29 (9 test, đã deploy Render); SaveCue-Android PR #15 (2 test) |
+| **Cách kiểm lại** | Gọi lại `/metadata` production; lưu link FB công khai trên APK v1.0.1 |
+| **Kết quả sau khi sửa** | Production 25/12: FB/IG trang đăng nhập → **422**, YouTube vẫn 200 ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). Bookmark lưu trước bản sửa giữ tên cũ. FB vẫn không ổn định: cùng một link lúc trả tiêu đề, lúc bắt đăng nhập (C9) |
+| **Ảnh trước / sau** | _(thẻ FB "1Bwxg9HByr" trước / sau)_ |
+| **Người phụ trách** | QA và đánh giá, Backend |
 
 ### I-__ — ______ (khung cho cải tiến từ user test)
 
