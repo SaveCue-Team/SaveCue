@@ -58,7 +58,7 @@ Minh chứng: [Báo cáo sự kiện](monitoring-evidence/firebase-events-overvi
 | # | Mục tiêu đặt trước | Kết quả | n | Đạt? |
 |---|---|---|---|---|
 | M1 | ≥ 90% | 66/(66+2) = 97,06%; chưa tách theo entry | 68 event lưu | Đạt sơ bộ trên event ghi nhận |
-| M2 | ≥ 80% mở được; < 30 s | 4/81 = 4,94% theo tỷ số event; chưa có trung vị thời gian | 81 search, 4 open | Tỷ số thô dưới mục tiêu; chưa đủ dữ liệu đánh giá chính xác |
+| M2 | ≥ 80% mở được; < 30 s | 4/81 = 4,94% theo tỷ số event (cận dưới, xem mục 4); chưa có trung vị thời gian | 81 search, 4 open | Chưa đánh giá được: cách ghi event làm tỷ số thấp hơn thực tế |
 | M3 | > 50% qua thẻ | 61 lượt đổi trạng thái; chưa phân loại card/detail | 61 event | Chưa xác định |
 | M4 | ≥ 50% | 15/30 = 50%; chưa có tỷ lệ cấp quyền | 30 set, 15 open | Đạt sơ bộ theo tỷ số event |
 | M5 | < 20% (trừ Facebook, ghi riêng) | 4 lỗi từ 1 người dùng; thiếu tổng lượt gọi và phân loại nguồn | 4 event lỗi | Chưa xác định |
@@ -76,11 +76,11 @@ Giữ nguyên mục tiêu đặt trước. n trong bảng là số event hoặc 
 | MON-B – Bookmark | PASS | [Bookmark events](monitoring-evidence/E02-bookmark-events.webp) |
 | MON-C – Search & Status | PASS | [Search events](monitoring-evidence/E03-search-status-events.webp) |
 | MON-D – Reminder | PASS | [Thông báo Android](monitoring-evidence/E04a-android-notification.webp), [Reminder events](monitoring-evidence/E04b-reminder-events.webp) |
-| MON-E – Error Monitoring | FAIL | [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [DebugView](monitoring-evidence/E07b-fail-events.webp) |
+| MON-E – Error Monitoring | FAIL trên v1.0.0; đã sửa trong v1.0.1 (A7), chờ kiểm lại | [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [DebugView](monitoring-evidence/E07b-fail-events.webp) |
 | MON-F – Crashlytics | Pending kiểm thử chủ động fatal/non-fatal | [Dashboard](monitoring-evidence/firebase-crashlytics.webp) |
 | MON-G – Tổng hợp | Đã tổng hợp dữ liệu hiện có | [Events](monitoring-evidence/firebase-events-overview.webp) |
 
-MON-E: UI từ chối chuỗi sai định dạng nhưng không ghi nhận save_failed trong lần thử. URL đúng định dạng nhưng không truy cập được vẫn có thể được lưu theo thiết kế local-first; không đồng nhất lỗi truy cập với lỗi lưu. Báo cáo tổng hợp có save_failed và metadata_failed, chứng minh event đã được tiếp nhận ở một số trường hợp, không chứng minh lỗi thiếu tracking đã được sửa.
+MON-E: UI từ chối chuỗi sai định dạng nhưng không ghi nhận save_failed trong lần thử. URL đúng định dạng nhưng không truy cập được vẫn có thể được lưu theo thiết kế local-first; không đồng nhất lỗi truy cập với lỗi lưu. Báo cáo tổng hợp có save_failed và metadata_failed, chứng minh event đã được tiếp nhận ở một số trường hợp, không chứng minh lỗi thiếu tracking đã được sửa. Lỗi này (MON-BUG-01) đã được sửa trong v1.0.1 (backlog A7, SaveCue-Android #14) nhưng chưa kiểm lại trên DebugView; xem I-10 trong [improvements.md](improvements.md).
 
 ## 4. Diễn giải
 
@@ -91,8 +91,10 @@ MON-E: UI từ chối chuỗi sai định dạng nhưng không ghi nhận save_f
 
 ### M2 — Tìm lại nội dung
 - **Kết quả:** 81 lượt tìm, 4 lượt mở kết quả; 70 lượt mở nội dung từ mọi luồng.
-- **Ý nghĩa:** Tìm kiếm được sử dụng nhưng tỷ số event 4,94% thấp; chưa thể suy ra tỷ lệ hoàn thành tác vụ vì một lượt tìm có thể sinh nhiều event và content_opened không nhất thiết đến từ tìm kiếm.
-- **Hành động:** Đăng ký time_to_open_ms, kiểm tra cách ghép lượt tìm và mở; đối chiếu T3 trước khi kết luận về khả năng tìm lại.
+- **Ý nghĩa:** Tìm kiếm được sử dụng. Tỷ số 4,94% là **cận dưới**, không phải tỷ lệ hoàn thành tác vụ, do cách ghi event (đối chiếu `HomeScreen.tsx` của SaveCue-Android):
+  - `bookmark_search` được ghi mỗi khi từ khóa hoặc bộ lọc ngừng thay đổi, nên một lần tìm có gõ, sửa và bật bộ lọc sinh nhiều event (mẫu số bị thổi lên).
+  - `search_result_opened` chỉ được ghi khi bấm **"Chi tiết"** trên thẻ kết quả. Bấm "Mở" để mở thẳng nội dung, hoặc đổi trạng thái ngay trong kết quả, không được tính (tử số bị thiếu). 70 lượt `content_opened` cho thấy người dùng thường mở thẳng nội dung.
+- **Hành động:** Bản sau ghi `search_result_opened` cả khi mở nội dung từ kết quả tìm, và gom các event tìm trong một phiên thành một lượt; đăng ký `time_to_open_ms`. Trước đó, đánh giá khả năng tìm lại bằng task T3 của user test thay vì tỷ số này.
 
 ### M3 — Đổi trạng thái
 - **Kết quả:** 61 lượt từ 13 người dùng (68,42% tổng người dùng), trung bình 4,7 lượt/người thực hiện.
@@ -105,9 +107,9 @@ MON-E: UI từ chối chuỗi sai định dạng nhưng không ghi nhận save_f
 - **Hành động:** Theo dõi granted và kiểm thử lại thời điểm/nội dung thông báo theo [improvements.md](improvements.md).
 
 ### M5–M6 — Độ tin cậy và hiệu năng API
-- **Kết quả:** 4 event metadata_failed từ một người dùng. Chưa có tổng lượt gọi, phân loại Facebook, p50/p95 hoặc số liệu uptime.
+- **Kết quả:** 4 event metadata_failed từ một người dùng. Chưa có tổng lượt gọi, phân loại Facebook hoặc p50/p95. Uptime: UptimeRobot báo Up 100%, 0 sự cố từ 23/12 ([log](test-evidence/2026-12-23-apk-size-and-api-uptime.txt), chưa có ảnh chụp); `/health` trả 200 ở các lần kiểm 23–25/12 ([log 25/12](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)).
 - **Ý nghĩa:** Đã quan sát lỗi kỹ thuật, nhưng không thể tính tỷ lệ lỗi hoặc kết luận API đạt mục tiêu hiệu năng.
-- **Hành động:** Thành viên backend bổ sung log cùng kỳ, phân loại nguồn/mã lỗi, thời gian xử lý và minh chứng UptimeRobot.
+- **Hành động:** Thành viên backend bổ sung log cùng kỳ, phân loại nguồn/mã lỗi, thời gian xử lý và ảnh chụp UptimeRobot.
 
 ### M7 — Độ ổn định
 - **Kết quả:** Crashlytics hiển thị 100% crash-free users và sessions; biểu đồ Trends chưa có dữ liệu crash. [Minh chứng](monitoring-evidence/firebase-crashlytics.webp).
@@ -126,5 +128,6 @@ MON-E: UI từ chối chuỗi sai định dạng nhưng không ghi nhận save_f
 - Analytics có độ trễ, ngày 25/12 có thể chưa đầy đủ; thiết bị offline có thể gửi event muộn hoặc mất event.
 - DebugView là minh chứng kiểm thử, không phải dữ liệu hành vi tự nhiên. Một phần dữ liệu tổng hợp có thể đến từ kiểm thử có hướng dẫn.
 - Tại thời điểm kiểm tra, danh sách phương diện tùy chỉnh trống (0/0). [Minh chứng](monitoring-evidence/firebase-custom-definitions-before.webp). Chưa có dữ liệu tổng hợp entry, granted, reason và time_to_open_ms; cần kiểm tra riêng tab chỉ số tùy chỉnh. Đăng ký mới không hồi tố báo cáo lịch sử; chưa xác nhận đã cấu hình hoặc thu được dữ liệu sau cải tiến.
-- MON-E còn lỗi thiếu tracking validation; MON-F chưa kiểm thử chủ động. M5/M6 và uptime chờ backend. Chưa có đối chiếu định lượng với kết quả T3/T4 của user test trong bản cập nhật này.
+- MON-E: lỗi thiếu tracking validation đã sửa trong v1.0.1 nhưng chưa kiểm lại; số liệu M1 thu từ v1.0.0. MON-F chưa kiểm thử chủ động. M5/M6 chờ log backend.
+- M2 bị ảnh hưởng bởi cách ghi event (mục 4, M2): tỷ số tìm → mở chỉ là cận dưới. Chưa có đối chiếu định lượng với kết quả T3/T4 của user test trong bản cập nhật này.
 - Các tham số nghiệp vụ được thiết kế không chứa URL, tiêu đề hay alias; ảnh minh chứng cần rà soát thông tin cá nhân trước khi công khai.
