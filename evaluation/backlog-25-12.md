@@ -1,0 +1,69 @@
+# Backlog sửa lỗi và góp ý — 25/12/2026
+
+> Tổng hợp từ: user test ([user-testing/summary.md](user-testing/summary.md), UT-01…UT-09), góp ý thêm của người dùng, lỗi QA tự phát hiện, báo cáo monitoring ([SaveCue-Android](https://github.com/SaveCue-Team/SaveCue-Android/blob/main/docs/monitoring/monitoring-test-report.md)) và thử API production.
+> Đối chiếu code trên `SaveCue-Android` @ `ae5d16b`. Cập nhật cột **Trạng thái** khi làm xong.
+
+**Phụ trách theo vai trò:** UI = maianh183 · Core = danghuyenvu · Nhắc nhở & Monitoring = Thịnh (HacvaVang) · Backend/DevOps · QA
+
+**Trạng thái:** `Chưa làm` · `Cần tái hiện` · `Cần làm rõ` · `Đang làm` · `Chờ QA` · `Xong` · `Để sau`
+
+## A. Nên sửa ngay (trước 23:59 25/12)
+
+Các mục Android gom vào **1 PR, build 1 lần** (`v1.0.1`). A6 là backend, chỉ cần deploy lại Render.
+
+| # | Vấn đề | Bằng chứng | Nguyên nhân / cách sửa | Công sức | Build lại APK | Người xử lý | QA kiểm lại | Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| A1 | Nút "+" che nút trên thẻ cuối danh sách | UT-01 (3/7), góp ý | Danh sách chỉ có `padding: spacing.lg` (`src/screens/HomeScreen.tsx`, style `content`). Thêm `paddingBottom` bằng chiều cao nút | Rất nhỏ | Có | UI – maianh183 | Cuộn xuống cuối, bấm được "Chi tiết" → **I-06** | Chưa làm |
+| A2 | Thông báo luôn hiện "chưa xem" sau khi tắt và mở lại app | QA | Trạng thái đã đọc chỉ lưu trong bộ nhớ (`readNotifications = new Set()`, `src/data/coreBindings.ts`). Lưu bằng `expo-sqlite/kv-store` (có sẵn, không thêm thư viện) | Nhỏ | Có | Core – danghuyenvu (hoặc Thịnh) | Đọc → tắt app → mở lại, vẫn là đã đọc → **I-07** | Chưa làm |
+| A3 | Bấm thông báo hoặc bấm xóa bookmark có lúc không có phản ứng | QA, UT-04 | Lỗi bị bỏ qua, không báo cho người dùng (`handlePressNotification`, `handleDeleteBookmark` trong `HomeScreen.tsx`). Nghi do lỗi "Đang xử lý dữ liệu. Vui lòng đợi." khi app đang tải (`libraryStore.ts`). Sửa: hiện lỗi, đợi tải xong rồi thử lại | Nhỏ | Có | UI – maianh183 | QA **tái hiện** trước: xóa ở đâu, bookmark loại gì, có hiện lỗi không | Cần tái hiện |
+| A4 | Mục "Nhắc riêng" trong tab Thông báo không có tác dụng | QA | Tab chỉ hiện nhắc **đã đến giờ** (`remindAt <= now`); bấm thì có thể gặp lỗi bị bỏ qua như A3. Cần làm rõ: bấm không mở được, hay không thấy nhắc đã đặt | Nhỏ–vừa | Có | Nhắc nhở – Thịnh + UI | QA mô tả lại các bước | Cần làm rõ |
+| A5 | Xóa bookmark nhưng thông báo đã hiện trên thanh trạng thái vẫn còn; bấm vào thì báo "Bookmark không còn tồn tại." | QA | Chỉ hủy lịch chưa đến giờ (`cancelScheduledNotificationAsync`). Thêm `dismissNotificationAsync` khi xóa | Rất nhỏ | Có | Nhắc nhở – Thịnh | Đợi thông báo hiện → xóa bookmark → thông báo mất | Chưa làm |
+| A6 | Facebook/Instagram trả tiêu đề "Đăng nhập hoặc đăng ký để xem" / "Instagram" | Thử API production 25/12 | FB/IG bắt đăng nhập, server nhận trang đăng nhập. Nhận ra tiêu đề kiểu trang đăng nhập → trả `NO_METADATA`, app dùng tên dự phòng và gợi ý đặt alias | Nhỏ | **Không** (deploy Render) | Backend/DevOps | Gọi lại `/metadata` với link `facebook.com/share/v/…`, `instagram.com/p/…`, `instagram.com/reel/…` | Chưa làm |
+| A7 | Nhập URL sai không ghi event `save_failed` | MON-BUG-01 | Form dừng trước khi gọi phần ghi event (`analyzeUrl` trong `AddBookmarkScreen.tsx`). Gọi `trackSaveFailure` ở nhánh báo lỗi | Rất nhỏ | Có | Monitoring – Thịnh | Kiểm trong DebugView → cập nhật M1 | Chưa làm |
+| A8 | Chưa xin quyền thông báo khi mở app | Góp ý, QA | Hiện app chỉ hỏi khi đặt nhắc lần đầu. Thêm màn giới thiệu ở lần mở đầu, có nút "Bật thông báo" và "Để sau". Không bật hộp hỏi quyền ngay, vì bị từ chối 2 lần thì Android không cho hỏi lại | Vừa | Có | Nhắc nhở – Thịnh + UI | Cài mới → mở app → thấy màn giới thiệu | Chưa làm |
+
+### Nếu còn thời gian (cùng lần build)
+
+| # | Vấn đề | Cách sửa | Người xử lý | Trạng thái |
+|---|---|---|---|---|
+| B1 | Filter "Tất cả" thừa | Bỏ "Tất cả", bấm để chọn/bỏ chọn; không chọn gì nghĩa là lấy tất cả | UI – maianh183 | Chưa làm |
+| B2 | Xóa tag đang được dùng mà không có cảnh báo | Hiện "Tag đang dùng ở N bookmark", cho chọn gỡ hoặc hủy | UI + Core | Chưa làm |
+| B3 | Phần search, filter và thẻ thống kê chiếm gần hết màn hình | Thu gọn filter thành một nút mở bảng chọn (chưa cần màn riêng) | UI – maianh183 | Chưa làm |
+
+## C. Chưa sửa bây giờ (ghi issue, đưa vào kế hoạch bảo trì)
+
+| # | Vấn đề / góp ý | Bằng chứng | Lý do để sau | Hướng làm | Phụ trách | Issue |
+|---|---|---|---|---|---|---|
+| C1 | Dark mode | UT-03 (2/7), góp ý | Phải rà toàn bộ theme | Bảng màu tối, theo cài đặt của máy | UI | # |
+| C2 | Import/export dữ liệu (chuyển từ app khác, đổi máy) | Góp ý | Cần định dạng file, chọn file, xử lý trùng | Xuất/nhập JSON hoặc HTML bookmark | Core | # |
+| C3 | Xóa nhiều bookmark, xóa theo nguồn | UT-08, góp ý | Cần chế độ chọn nhiều | Nhấn giữ để chọn nhiều | UI + Core | # |
+| C4 | Ghi nhắc vào Google Calendar | Góp ý | Cần quyền lịch hoặc tích hợp Google | Bản nhẹ: mở app Lịch với sự kiện điền sẵn | Nhắc nhở | # |
+| C5 | Tiếng Anh | Góp ý | Phải tách toàn bộ chuỗi chữ | i18n | UI | # |
+| C6 | Màn search và filter riêng | UT-02, góp ý | Đổi điều hướng | Làm sau B3 nếu vẫn chật | UI | # |
+| C7 | Giao diện đặt nhắc kiểu lịch + đồng hồ | Góp ý | Cần thư viện native, phải test lại phần nhắc | Bộ chọn ngày giờ của Android | Nhắc nhở + UI | # |
+| C8 | Quản lý tag ngay ở bộ lọc, không phải vào Cài đặt | Góp ý | Đổi luồng UI | Nhấn giữ tag ở bộ lọc để sửa/xóa | UI | # |
+| C9 | Lấy tiêu đề Facebook/Instagram thật; thêm nguồn Instagram | Thử API | Cần Meta oEmbed và app token đã duyệt; phải sửa `decisions.md` | oEmbed, hoặc lấy tiêu đề từ nội dung chia sẻ | Backend + Core | # |
+| C10 | Tag có emoji/ký tự đặc biệt không hiện | UT-06 (1/7) | Chưa tái hiện được | Tái hiện, thêm test | Core | # |
+| C11 | Lưu trùng link không cảnh báo | UT-07 (1/7) | Đã có trong `proposals.md`, chờ nhóm quyết | Cảnh báo "Đã lưu trước đó" | Core | # |
+| C12 | Chỉ nhận thông báo khi mở app (một số máy) | UT-05 (1/7) | Do tối ưu pin của hãng máy, app không tự sửa được | Hướng dẫn tắt tối ưu pin trong Cài đặt | Nhắc nhở | # |
+| C13 | Khó tìm lại nhắc khi đã lưu nhiều; sắp xếp theo trạng thái | UT-09 (1/7) | Tính năng mới | Lọc "Có nhắc", sắp xếp theo trạng thái | UI | # |
+| C14 | Không lưu được file ghi âm | UT-08 (1/7) | Ngoài phạm vi MVP | Thêm loại file audio | Core | # |
+| C15 | Crashlytics chưa được xác minh nhận lỗi thật | MON-VERIFY-02 | Cần bản build riêng để gây lỗi thử | Gửi lỗi non-fatal trên bản test | Monitoring | # |
+
+## Log phân công
+
+| Người | Việc ngày 25/12 |
+|---|---|
+| maianh183 (UI) | A1, A3; cùng làm A4, A8; B1, B3 nếu còn thời gian |
+| danghuyenvu (Core) | A2; B2 nếu còn thời gian |
+| Thịnh (Nhắc nhở & Monitoring) | A4, A5, A7, A8; số liệu Firebase cho M1–M8 trong [monitoring.md](monitoring.md) |
+| Backend/DevOps | A6 và deploy Render; build APK `v1.0.1` sau khi PR Android merge, tạo GitHub Release |
+| QA | Tái hiện A3, làm rõ A4; test lại A1–A8 trên APK mới; ghi I-06, I-07 vào [improvements.md](improvements.md); tạo issue cho mục C |
+
+**Thứ tự:** sửa A1–A8 → merge 1 PR Android → build `v1.0.1` → QA test lại → cập nhật `improvements.md`, `test-report.md`, đổi link APK trong README.
+
+## Nhật ký
+
+| Thời gian | Ai | Nội dung |
+|---|---|---|
+| 25/12 | QA | Tạo backlog từ user test (n = 7), góp ý thêm và đối chiếu code |
