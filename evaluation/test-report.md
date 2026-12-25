@@ -21,7 +21,7 @@
 | APK trước | v1.0.0, EAS build `cd356b36`, commit `459cd55`, 41,75 MB (dùng cho user test 24/12) |
 | Backend | `https://savecue-metadata.onrender.com` (Render, Singapore) |
 | Máy test | Xiaomi 2211133C · Android 15 · API 35 · thiết bị vật lý, ADB |
-| Máy test 2 / emulator | Android 13 · API 33 — chưa có minh chứng kiểm thử |
+| Máy test 2 | Samsung · Android 13 · API 33 · thiết bị vật lý; kết quả do người kiểm thử xác nhận |
 | Máy chạy test tự động | Windows 11, Node v26.14.0 |
 
 ## 3. Kết quả
@@ -51,7 +51,7 @@ Chạy lại ngày 25/12/2026 trên `main` của hai repo, sau khi merge bản s
 | Ghi nhận lỗi lưu (`save_failed`) | FAIL ban đầu; retest 25/12 xác minh tracking validation và hồi quy lưu hợp lệ; tiêu chí phụ chưa có minh chứng độc lập | MON-E, I-10 trong [improvements.md](improvements.md) |
 | Retest I-04 / I-05 | I-04 PASS 3/3 theo phút; I-05 xác minh một phần | [Lịch nhắc](monitoring-evidence/I04-01-reminder-scheduled.webp), [foreground](monitoring-evidence/I04-02-foreground.webp), [background](monitoring-evidence/I04-03-background.webp), [lock screen](monitoring-evidence/I04-04-lockscreen.webp) |
 | Crashlytics | Chưa xác minh chủ động fatal/non-fatal | Monitoring MON-F |
-| APK v1.0.1 (kiểm tĩnh) | Đạt: gọi đúng API production, có chuỗi giao diện mới của A2–A8 và B1–B4, **cùng chứng chỉ ký với v1.0.0** nên cài đè được. Chưa xác minh APK cài trên điện thoại khớp build/commit v1.0.1 | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
+| APK v1.0.1 (kiểm tĩnh) | Đạt: gọi đúng API production, có chuỗi giao diện mới của A2–A8 và B1–B4, **cùng chứng chỉ ký với v1.0.0** nên cài đè được. | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
 | Tiêu đề FB/IG trang đăng nhập (A6) | Đạt trên production: link FB/IG bị bắt đăng nhập trả 422, app dùng tên tạm | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
 | User test (lưu, alias/tag, tìm, đánh dấu, nhắc, mở từ thông báo, xóa) | 7 người tham gia và điền form, SUS trung bình 63,9; form không ghi tỉ lệ hoàn thành từng task. Lỗi phát hiện ghi ở bảng dưới | [user-testing/summary.md](user-testing/summary.md) |
 
@@ -59,7 +59,7 @@ Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy l�
 
 ### Retest Reminder và Monitoring (25/12/2026)
 
-APK đang kiểm thử báo `versionName=1.0.0`, `versionCode=1` qua ADB. Do release v1.0.1 cũng chưa đổi version trong app.json, chưa thể định danh build chỉ bằng hai giá trị này. Kết quả dưới đây áp dụng cho APK thực tế đã test, chưa xác minh khớp commit `871abeb`.
+APK trên máy Thịnh thuộc v1.0.1 hoặc mới hơn: DebugView ghi nhận `save_failed` với `reason=invalid_url`, hành vi được bổ sung từ bản sửa A7 trong v1.0.1. File APK v1.0.1 đã kiểm tra cũng có `versionName=1.0.0`, `versionCode=1`, nên hai giá trị này không phân biệt được các bản phát hành. Các case I04-TC01–TC03 dưới đây được kiểm trên Xiaomi Android 15; kết quả Samsung Android 13 được ghi riêng bên dưới.
 
 | Case | Mong đợi | Quan sát | Kết quả |
 |---|---|---|---|
@@ -74,6 +74,20 @@ I-04 đo theo phút, không đo theo giây; foreground chỉ xác minh thông b�
 
 Minh chứng I-10: [UI](monitoring-evidence/I10-01-validation-after.webp), [save_failed](monitoring-evidence/I10-02-save-failed-reason.webp), [save_success](monitoring-evidence/I10-03-save-success-regression.webp).
 
+### Kiểm thử trên Samsung Android 13 (25/12/2026)
+
+Kết quả do người kiểm thử xác nhận; không gán ảnh Xiaomi Android 15 làm minh chứng cho Samsung. Chưa ghi nhận model Samsung cụ thể trong báo cáo.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Cài đè v1.0.1 lên v1.0.0, giữ dữ liệu | PASS — dữ liệu cũ còn nguyên |
+| A1, A3, A4, A7 | PASS |
+| B1–B5 | PASS |
+| Thời điểm nhận nhắc | PASS theo phút — thông báo đến đúng 15:24 |
+| Alias trong thông báo | Không hiển thị alias trong lượt test; bản sửa cập nhật alias sau khi đặt nhắc là N1, đã sửa trong v1.0.2 (PR `fix/backlog-n1-n5`); chưa có kết quả retest v1.0.2 trong báo cáo |
+
+Các mục A2, A5, A8 và A9 chưa được xác nhận đạt trên Samsung trong phiên này.
+
 ### Lỗi phát hiện
 
 | Mã | Mô tả ngắn | Mức độ | Trạng thái | PR / Issue |
@@ -83,9 +97,9 @@ Minh chứng I-10: [UI](monitoring-evidence/I10-01-validation-after.webp), [save
 | — | CI `npm audit` lỗi: `cheerio` kéo theo `parse5` có lỗ hổng DoS (GHSA-wp8c-jm64-5g84) | Cao | **Đã sửa**: thay bằng `htmlparser2`, audit 0 lỗ hổng | SaveCue #18 |
 | I-04 | Thông báo nhắc đến trễ khoảng 1 phút (thiếu quyền exact alarm) | Trung bình | Đã sửa; retest PASS 3/3 theo phút | SaveCue-Android #11 |
 | MON-BUG-01 | Nhập URL sai ở màn hình Thêm không ghi event `save_failed`. Nguyên nhân: form kiểm tra URL rồi dừng (`AddBookmarkScreen.tsx`, `analyzeUrl`) trước khi gọi hàm lưu có tracking | Thấp | Đã sửa (A7); xác minh tracking chính và hồi quy, tiêu chí phụ chưa đủ minh chứng | SaveCue-Android #14 |
-| UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (3/7 người) | Trung bình | Đã sửa (A1, I-06), chờ kiểm trên máy | SaveCue-Android #14 |
-| UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Đã sửa (A2, A3, A5; I-07), chờ kiểm trên máy | SaveCue-Android #14 |
-| QA-A3 | Xóa bookmark ngay sau khi metadata về thì không có phản ứng: lần ghi bị từ chối "đang xử lý" và lỗi bị bỏ qua | Trung bình | Đã sửa (A3), test tái hiện được lỗi | SaveCue-Android #14 |
+| UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (3/7 người) | Trung bình | Đã sửa (A1, I-06); PASS trên Samsung Android 13 | SaveCue-Android #14 |
+| UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Đã sửa (A2, A3, A5; I-07); A3 PASS trên Samsung Android 13, A2/A5 chờ kiểm riêng | SaveCue-Android #14 |
+| QA-A3 | Xóa bookmark ngay sau khi metadata về thì không có phản ứng: lần ghi bị từ chối "đang xử lý" và lỗi bị bỏ qua | Trung bình | Đã sửa (A3); test tái hiện được lỗi, retest PASS trên Samsung Android 13 | SaveCue-Android #14 |
 | QA-A9 | Bài FB lưu với tiêu đề là mã cuối URL, tiêu đề thật từ server bị bỏ qua | Thấp | Đã sửa (A9); bookmark cũ giữ tên cũ | SaveCue-Android #15 |
 | QA-A6 | FB/IG trả tiêu đề trang đăng nhập ("Facebook", "Đăng nhập hoặc đăng ký…") | Thấp | **Đã sửa, đã kiểm trên production** | SaveCue #27, #29 |
 | UT-05 | Trên một số máy chỉ nhận thông báo khi mở app | Trung bình | Mở (nghi do tối ưu pin của hãng máy) | # |
@@ -96,14 +110,14 @@ Minh chứng I-10: [UI](monitoring-evidence/I10-01-validation-after.webp), [save
 Kiểm ngày 24/12/2026 cho v1.0.0. Bổ sung cho v1.0.1 ngày 25/12/2026:
 
 - [x] GitHub Release [`v1.0.1`](https://github.com/SaveCue-Team/SaveCue-Android/releases/tag/v1.0.1) (tag trên `871abeb`, là bản Latest, không phải pre-release): `/releases/latest` trỏ tới v1.0.1; [SaveCue-v1.0.1.apk](https://github.com/SaveCue-Team/SaveCue-Android/releases/download/v1.0.1/SaveCue-v1.0.1.apk) tải ẩn danh được đủ 41.813.988 byte, sha256 `f1e237ec…5269ec` khớp file build (kiểm 25/12)
-- [ ] Cài v1.0.1 đè lên v1.0.0 trên máy thật, dữ liệu cũ còn nguyên (chứng chỉ ký đã khớp khi kiểm tĩnh)
+- [x] Cài v1.0.1 đè lên v1.0.0 trên Samsung Android 13, dữ liệu cũ còn nguyên (người kiểm thử xác nhận)
 - [x] APK v1.0.1 dùng `https://savecue-metadata.onrender.com`, chế độ `api-only` (kiểm trong bundle)
 - [x] Backend `/health` 200 (0,96 s, 25/12 14:10)
 
 v1.0.0:
 
 - [x] Link tải APK mở được khi chưa đăng nhập GitHub: [SaveCue-v1.0.0.apk](https://github.com/SaveCue-Team/SaveCue-Android/releases/download/v1.0.0/SaveCue-v1.0.0.apk) (tải ẩn danh được đủ 41.752.076 byte)
-- [ ] Tải về, cài trên Android 13 (API 33) thành công: máy ______
+- [x] Cài trên Samsung Android 13 (API 33): đã xác nhận cài đè giữ dữ liệu khi nâng từ v1.0.0 lên v1.0.1 ngày 25/12; không ghi nhận đây là lượt cài mới v1.0.0 riêng biệt
 - [x] Tag release `v1.0.0` khớp commit của source code nộp: `459cd55`, cùng commit với EAS build `cd356b36`
 - [x] App gọi backend đã deploy, không phụ thuộc máy của nhóm: profile preview/production dùng `https://savecue-metadata.onrender.com`
 - [x] Backend `/health` trả 200 (0,97 s). Kiểm lại vào ngày nộp
