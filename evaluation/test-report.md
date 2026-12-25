@@ -20,8 +20,8 @@
 | APK | **v1.0.1**, EAS build `d7df34b3`, commit `871abeb`, 41,81 MB (bản sửa backlog A1–A9, B1–B5) |
 | APK trước | v1.0.0, EAS build `cd356b36`, commit `459cd55`, 41,75 MB (dùng cho user test 24/12) |
 | Backend | `https://savecue-metadata.onrender.com` (Render, Singapore) |
-| Máy test | ______ · Android __ · API __ |
-| Máy test 2 / emulator | ______ · Android 13 · API 33 |
+| Máy test | Xiaomi 2211133C · Android 15 · API 35 · thiết bị vật lý, ADB |
+| Máy test 2 / emulator | Android 13 · API 33 — chưa có minh chứng kiểm thử |
 | Máy chạy test tự động | Windows 11, Node v26.14.0 |
 
 ## 3. Kết quả
@@ -48,13 +48,31 @@ Chạy lại ngày 25/12/2026 trên `main` của hai repo, sau khi merge bản s
 | Lưu từ YouTube qua Chia sẻ, mở nội dung | Đạt | Monitoring MON-B |
 | Tìm kiếm, đổi trạng thái | Đạt | Monitoring MON-C |
 | Đặt nhắc, nhận thông báo ngoài app, mở từ thông báo | Đạt | Monitoring MON-D |
-| Ghi nhận lỗi lưu (`save_failed`) | **Lỗi**, xem MON-BUG-01 | Monitoring MON-E |
-| Crashlytics | Chưa xác minh | Monitoring MON-F |
-| APK v1.0.1 (kiểm tĩnh) | Đạt: gọi đúng API production, có chuỗi giao diện mới của A2–A8 và B1–B4, **cùng chứng chỉ ký với v1.0.0** nên cài đè được. **Chưa cài trên điện thoại** | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
+| Ghi nhận lỗi lưu (`save_failed`) | FAIL ban đầu; retest 25/12 xác minh tracking validation và hồi quy lưu hợp lệ; tiêu chí phụ chưa có minh chứng độc lập | MON-E, I-10 trong [improvements.md](improvements.md) |
+| Retest I-04 / I-05 | I-04 PASS 3/3 theo phút; I-05 xác minh một phần | [Lịch nhắc](monitoring-evidence/I04-01-reminder-scheduled.webp), [foreground](monitoring-evidence/I04-02-foreground.webp), [background](monitoring-evidence/I04-03-background.webp), [lock screen](monitoring-evidence/I04-04-lockscreen.webp) |
+| Crashlytics | Chưa xác minh chủ động fatal/non-fatal | Monitoring MON-F |
+| APK v1.0.1 (kiểm tĩnh) | Đạt: gọi đúng API production, có chuỗi giao diện mới của A2–A8 và B1–B4, **cùng chứng chỉ ký với v1.0.0** nên cài đè được. Chưa xác minh APK cài trên điện thoại khớp build/commit v1.0.1 | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
 | Tiêu đề FB/IG trang đăng nhập (A6) | Đạt trên production: link FB/IG bị bắt đăng nhập trả 422, app dùng tên tạm | [log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt) |
 | User test (lưu, alias/tag, tìm, đánh dấu, nhắc, mở từ thông báo, xóa) | 7 người tham gia và điền form, SUS trung bình 63,9; form không ghi tỉ lệ hoàn thành từng task. Lỗi phát hiện ghi ở bảng dưới | [user-testing/summary.md](user-testing/summary.md) |
 
 Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy lại đầy đủ từng dòng trên bản v1.0.0. Các luồng chính được kiểm qua phiên monitoring và user test ở trên.
+
+### Retest Reminder và Monitoring (25/12/2026)
+
+APK đang kiểm thử báo `versionName=1.0.0`, `versionCode=1` qua ADB. Do release v1.0.1 cũng chưa đổi version trong app.json, chưa thể định danh build chỉ bằng hai giá trị này. Kết quả dưới đây áp dụng cho APK thực tế đã test, chưa xác minh khớp commit `871abeb`.
+
+| Case | Mong đợi | Quan sát | Kết quả |
+|---|---|---|---|
+| I04-TC01 | YouTube 15:18, foreground | Thông báo trong app lúc 15:18 | PASS |
+| I04-TC02 | Facebook 15:19, background | Thông báo hệ thống lúc 15:19 | PASS |
+| I04-TC03 | Web 15:20, lock screen | Tiêu đề Web trong nhóm thông báo lúc 15:20 | PASS |
+| I-05 | Nội dung nhận biết bookmark | Tiêu đề khác nhau, tiếng Việt, nguồn Facebook; tag, fallback và điều hướng chưa đủ bằng chứng | Xác minh một phần |
+| I-10 validation | URL sai bị từ chối và có `save_failed` | UI báo lỗi; event 15:33:46 và 15:33:52, quan sát `reason=invalid_url` | PASS chức năng chính |
+| I-10 hồi quy | Lưu `https://example.com` có `save_success` | 15:37:02, `entry=manual` | PASS tracking |
+
+I-04 đo theo phút, không đo theo giây; foreground chỉ xác minh thông báo trong app. I-10: người kiểm thử xác nhận các bước bổ sung đã hoàn thành, nhưng chưa có ảnh riêng `save_failed.entry` (manual/share), đối chiếu số lần nhấn với số event hoặc toàn bộ tham số. Không suy ra các tiêu chí phụ đã được xác minh độc lập.
+
+Minh chứng I-10: [UI](monitoring-evidence/I10-01-validation-after.webp), [save_failed](monitoring-evidence/I10-02-save-failed-reason.webp), [save_success](monitoring-evidence/I10-03-save-success-regression.webp).
 
 ### Lỗi phát hiện
 
@@ -63,8 +81,8 @@ Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy l�
 | API-14b | Vượt được rate limit bằng header `X-Forwarded-For` giả, do `trustProxy: true` | Trung bình | **Đã sửa, đã kiểm lại trên server** | SaveCue #18 |
 | API-13 | API trả 422 thay vì 504 khi trang nguồn chậm, lệch contract `decisions.md` mục 6 | Thấp | **Đã sửa, đã kiểm lại trên server** | SaveCue #18 |
 | — | CI `npm audit` lỗi: `cheerio` kéo theo `parse5` có lỗ hổng DoS (GHSA-wp8c-jm64-5g84) | Cao | **Đã sửa**: thay bằng `htmlparser2`, audit 0 lỗ hổng | SaveCue #18 |
-| I-04 | Thông báo nhắc đến trễ khoảng 1 phút (thiếu quyền exact alarm) | Trung bình | Đã sửa, chờ kiểm lại trên máy | SaveCue-Android #11 |
-| MON-BUG-01 | Nhập URL sai ở màn hình Thêm không ghi event `save_failed`. Nguyên nhân: form kiểm tra URL rồi dừng (`AddBookmarkScreen.tsx`, `analyzeUrl`) trước khi gọi hàm lưu có tracking | Thấp | Đã sửa (A7), chờ kiểm DebugView | SaveCue-Android #14 |
+| I-04 | Thông báo nhắc đến trễ khoảng 1 phút (thiếu quyền exact alarm) | Trung bình | Đã sửa; retest PASS 3/3 theo phút | SaveCue-Android #11 |
+| MON-BUG-01 | Nhập URL sai ở màn hình Thêm không ghi event `save_failed`. Nguyên nhân: form kiểm tra URL rồi dừng (`AddBookmarkScreen.tsx`, `analyzeUrl`) trước khi gọi hàm lưu có tracking | Thấp | Đã sửa (A7); xác minh tracking chính và hồi quy, tiêu chí phụ chưa đủ minh chứng | SaveCue-Android #14 |
 | UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (3/7 người) | Trung bình | Đã sửa (A1, I-06), chờ kiểm trên máy | SaveCue-Android #14 |
 | UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Đã sửa (A2, A3, A5; I-07), chờ kiểm trên máy | SaveCue-Android #14 |
 | QA-A3 | Xóa bookmark ngay sau khi metadata về thì không có phản ứng: lần ghi bị từ chối "đang xử lý" và lỗi bị bỏ qua | Trung bình | Đã sửa (A3), test tái hiện được lỗi | SaveCue-Android #14 |
@@ -103,5 +121,5 @@ v1.0.0:
 | TikTok không trả thumbnail | Thẻ TikTok không có ảnh | Hiển thị ảnh thay thế theo nguồn |
 | Render gói free ngủ sau 15 phút không có request | Lần gọi đầu chậm, có thể quá timeout 10 s của app | UptimeRobot gọi `/health` mỗi 5 phút (I-01) |
 | Màn hình mới có ít test (form Thêm, thẻ, bộ lọc) | Lỗi giao diện chủ yếu phát hiện khi test tay | Thêm test cho màn hình chính ở bản sau |
-| APK v1.0.1 hiện phiên bản `1.0.0` trong app (`app.json` chưa đổi) | Chỉ ảnh hưởng tên phiên bản; tên release và file là v1.0.1 | Đổi `version` trong `app.json` ở lần phát hành sau |
+| APK v1.0.1 hiện phiên bản `1.0.0` trong app (`app.json` chưa đổi) | Khó phân biệt build trong Analytics/Crashlytics và truy vết retest; tên release và file là v1.0.1 | Đổi `version` trong `app.json` ở lần phát hành sau |
 | Crashlytics chưa được xác minh nhận lỗi thật | Chưa chứng minh được phần theo dõi crash | Kiểm thử non-fatal trên bản build riêng |

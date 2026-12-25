@@ -20,13 +20,13 @@ I-06 đến I-08: vấn đề từ user test (24/12) và QA, đã sửa trong v1
 | I-01 | API trên Render ngủ, request đầu tiên mất 12–60 s | Đo `/health`, lịch chạy workflow keepalive | Cao | Đã sửa (UptimeRobot) | — |
 | I-02 | Vượt rate limit bằng header `X-Forwarded-For` giả; trang nguồn chậm trả 422 thay vì 504 | api-tests.md N4, N2 | Trung bình | Đã sửa (SaveCue PR #18) | — |
 | I-03 | APK 116 MB | Phân tích APK bằng `unzip -lv` | Trung bình | Đã sửa (SaveCue-Android PR #8) | — |
-| I-04 | Thông báo nhắc đến trễ khoảng 1 phút | Test trên máy thật (TC-REM) | Trung bình | Đã sửa, chờ kiểm lại trên máy (SaveCue-Android PR #11) | — |
-| I-05 | Thông báo nhắc giống nhau cho mọi bookmark, tiếng Anh | Test trên máy thật | Trung bình | Đã sửa, chờ kiểm lại trên máy (SaveCue-Android PR #11) | — |
+| I-04 | Thông báo nhắc đến trễ khoảng 1 phút | Test trên máy thật (TC-REM) | Trung bình | Đã sửa; kiểm lại đạt 3/3 theo phút (SaveCue-Android PR #11) | — |
+| I-05 | Thông báo nhắc giống nhau cho mọi bookmark, tiếng Anh | Test trên máy thật | Trung bình | Đã sửa; xác minh một phần nội dung trên máy (SaveCue-Android PR #11) | — |
 | I-06 | Nút "+" nổi che nút "Chi tiết" của thẻ cuối danh sách | UT-01 (3/7: P1, P3, P6), góp ý | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
 | I-07 | Thông báo luôn hiện "chưa xem" sau khi mở lại app; bấm thông báo hoặc xóa bookmark có lúc không phản ứng; thông báo của bookmark đã xóa vẫn còn | UT-04 (1/7), QA | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
 | I-08 | Bài Facebook/Instagram có tiêu đề sai ("Facebook", "Đăng nhập…", hoặc mã cuối URL) | Thử API production, ảnh chụp QA 25/12 | Thấp | Đã sửa: backend SaveCue #27, #29 (đã deploy); app SaveCue-Android #15 | — |
 | I-09 | Chưa đăng ký Custom Definitions trước khi thu dữ liệu | M2, M3; [ảnh cấu hình](monitoring-evidence/firebase-custom-definitions-before.webp) | Trung bình | Đề xuất cấu hình; chưa xác nhận hoàn tất | Chưa tạo |
-| I-10 | URL sai định dạng bị UI chặn nhưng không có event `save_failed` trong lượt test | MON-E; [ảnh validation](monitoring-evidence/E07a-error-monitoring.webp) | Trung bình | Đã sửa trong v1.0.1 (backlog A7, SaveCue-Android #14), chờ kiểm DebugView | — |
+| I-10 | URL sai định dạng bị UI chặn nhưng không có event `save_failed` trong lượt test | MON-E; [ảnh validation](monitoring-evidence/E07a-error-monitoring.webp) | Trung bình | Đã sửa (backlog A7, SaveCue-Android #14); đã quan sát tracking và hồi quy trên APK đang test | — |
 | I-11 | Chưa xác minh đường truyền báo cáo fatal/non-fatal | MON-F; [Crashlytics](monitoring-evidence/firebase-crashlytics.webp) | Trung bình | Pending kiểm thử chủ động | Chưa tạo |
 
 ## 3. Cải tiến đã thực hiện
@@ -85,10 +85,22 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 | **Nguyên nhân** | Không có quyền này, `expo-notifications` dùng `setAndAllowWhileIdle`; Android được phép dồn và lùi thông báo để tiết kiệm pin (Android 14+ từ chối `SCHEDULE_EXACT_ALARM` mặc định) |
 | **Giải pháp** | Khai báo `USE_EXACT_ALARM` (Android 13+) và `SCHEDULE_EXACT_ALARM` (Android 12) |
 | **Thực hiện** | SaveCue-Android PR #11 (`0e21388`), build `3b289400` |
-| **Cách kiểm lại** | Đặt nhắc sau 2–3 phút, tắt màn hình, ghi giờ thông báo đến (TC-REM) |
-| **Kết quả sau khi sửa** | Pending: chưa có số đo giờ đặt và giờ nhận cho foreground, background và lock screen. |
-| **Ảnh trước / sau** | [Thông báo tại Home Android](monitoring-evidence/E04a-android-notification.webp) — chưa đủ để đo độ trễ. |
+| **Cách kiểm lại** | Đặt trước 3 lời nhắc cách nhau 1 phút; lần lượt quan sát trong app, tại Home Android và màn hình khóa. Tiêu chí: xuất hiện trong đúng phút đã hẹn. |
+| **Kết quả sau khi sửa** | **PASS 3/3 theo phút** (25/12/2026): YouTube 15:18, Facebook 15:19, Web 15:20. Foreground xác minh thông báo trong app; background và lock screen xác minh thông báo hệ thống. Không đo độ trễ theo giây. |
+| **Ảnh trước / sau** | [Lịch nhắc](monitoring-evidence/I04-01-reminder-scheduled.webp), [foreground](monitoring-evidence/I04-02-foreground.webp), [background](monitoring-evidence/I04-03-background.webp), [lock screen](monitoring-evidence/I04-04-lockscreen.webp). |
 | **Người phụ trách** | QA và đánh giá, Nhắc nhở và monitoring |
+
+**Chi tiết retest I-04 (25/12/2026)**
+
+Thiết bị Xiaomi 2211133C, Android 15 (API 35), thiết bị vật lý. Phiên bản APK được ADB báo trong phiên kiểm thử là 1.0.0 (versionCode 1); chưa đối chiếu commit của APK với bản phát hành v1.0.1. Không suy rộng kết quả sang Android 13 hoặc các thiết bị khác.
+
+| Test case | Nguồn | Giờ hẹn | Giờ quan sát | Kết quả |
+|---|---|---|---|---|
+| I04-TC01 — Foreground | YouTube | 15:18 | 15:18 | PASS — thông báo trong app |
+| I04-TC02 — Background | Facebook | 15:19 | 15:19 | PASS — thông báo hệ thống |
+| I04-TC03 — Lock screen | Web | 15:20 | 15:20 | PASS — tiêu đề Web trong nhóm thông báo hệ thống |
+
+Ảnh chứng minh thông báo đã hiện trong phút hẹn, không xác định chính xác thời điểm hệ thống phát thông báo. TC01 không xác minh banner native khi app đang mở.
 
 ### I-05 — Thông báo nhắc cho biết nhắc xem gì
 
@@ -100,8 +112,8 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 | **Giải pháp** | Tiêu đề = alias hoặc tên nội dung; nội dung = "Đến giờ xem lại · nguồn · #tag"; kênh Android "Nhắc xem lại" |
 | **Thực hiện** | SaveCue-Android PR #11 (`38947d6`), 4 test mới |
 | **Cách kiểm lại** | Đặt nhắc cho bookmark có alias và tag; so với user test (T5/T6) |
-| **Kết quả sau khi sửa** | Xác minh một phần: ảnh thực tế hiển thị “Cs2” và “Đến giờ xem lại · YouTube”. Chưa kiểm tra đầy đủ tag, fallback và điều hướng trên APK sau sửa. |
-| **Ảnh trước / sau** | [Ảnh thông báo thực tế](monitoring-evidence/E04a-android-notification.webp); chưa có ảnh trước sửa trong bộ minh chứng này. |
+| **Kết quả sau khi sửa** | Xác minh một phần: ảnh trước đó hiển thị “Cs2” và “Đến giờ xem lại · YouTube”; retest 25/12 hiển thị “Zzzzz”, “Đến giờ xem lại · Facebook”, tiêu đề YouTube trong app và tiêu đề Web trên màn hình khóa. Nội dung tiếng Việt và phân biệt bookmark đạt; chưa xác minh tag, fallback đầy đủ, nguồn Web trong thông báo mở rộng và điều hướng khi nhấn. |
+| **Ảnh trước / sau** | [Thông báo YouTube trước retest](monitoring-evidence/E04a-android-notification.webp), [Facebook](monitoring-evidence/I04-03-background.webp), [YouTube trong app](monitoring-evidence/I04-02-foreground.webp), [Web trên màn hình khóa](monitoring-evidence/I04-04-lockscreen.webp). Chưa có ảnh trước sửa trong bộ minh chứng này. |
 | **Người phụ trách** | QA và đánh giá, Nhắc nhở và monitoring |
 
 ### I-06 — Nút "+" không còn che thẻ cuối danh sách
@@ -161,8 +173,8 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 - **Giải pháp:** ghi nhận `save_failed` với `entry` phù hợp và `reason=invalid_url` khi thao tác lưu bị từ chối, tránh ghi trùng hoặc ghi theo từng ký tự. Không gửi URL thô. URL đúng định dạng nhưng không truy cập được vẫn có thể lưu theo thiết kế local-first; lỗi metadata là sự kiện riêng.
 - **Kiểm lại:** nhập URL sai, nhấn lưu, xác minh UI từ chối và DebugView nhận đúng một event; kiểm tra lại luồng lưu hợp lệ.
 - **Thực hiện:** backlog A7, SaveCue-Android PR #14: khi bấm Lưu với URL sai, gọi `trackSaveFailure(new InvalidUrlError(), entry)`; màn mở từ Chia sẻ truyền `entry="share"`. Có trong APK v1.0.1.
-- **Kết quả:** đã sửa trong code và có trong APK v1.0.1; **chưa kiểm lại trên DebugView**. Số liệu M1 = 66/(66+2) = 97,06% thu từ v1.0.0, nên vẫn có thể cao hơn thực tế.
-- **Minh chứng:** [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [báo cáo event](monitoring-evidence/firebase-events-overview.webp).
+- **Kết quả:** **Đã kiểm lại ngày 25/12/2026:** UI từ chối URL sai; DebugView ghi `save_failed` lúc 15:33:46 và 15:33:52, với `reason=invalid_url` quan sát được. Lưu `https://example.com` ghi `save_success` lúc 15:37:02, `entry=manual` (PASS hồi quy tracking). Người kiểm thử xác nhận hoàn thành các bước bổ sung, nhưng chưa cung cấp ảnh riêng của `save_failed.entry` hoặc số lần nhấn để đối chiếu chống trùng. ADB báo APK 1.0.0 (1); chưa xác minh commit/build của APK này. Kết luận: đã xác minh lỗi tracking chính và hồi quy; các tiêu chí phụ chưa có minh chứng độc lập. M1 lịch sử = 66/(66+2) = 97,06% giữ nguyên, có thể cao hơn thực tế; không gộp event DebugView mới vào số liệu lịch sử.
+- **Minh chứng:** Trước: [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [báo cáo event](monitoring-evidence/firebase-events-overview.webp). Sau: [UI từ chối URL](monitoring-evidence/I10-01-validation-after.webp), [save_failed và reason](monitoring-evidence/I10-02-save-failed-reason.webp), [save_success hồi quy](monitoring-evidence/I10-03-save-success-regression.webp).
 
 ### I-11 — Xác minh Crashlytics chủ động (đề xuất)
 
@@ -197,7 +209,7 @@ Mỗi mục phải có issue trên GitHub kèm hướng giải quyết.
 | 4 | Đổi alias/tag sau khi đặt nhắc thì thông báo vẫn hiện tên cũ | # | Lên lịch lại thông báo khi sửa bookmark có `remindAt` | Ít gặp |
 | 5 | Trong sheet chia sẻ của YouTube, SaveCue chỉ hiện sau khi bấm "Khác/More" | # | Hướng dẫn trên landing page hoặc lần mở app đầu tiên | Do YouTube dùng sheet riêng, app không đổi được |
 | 6 | Thiếu Custom Definitions (I-09) | Chưa tạo | Cấu hình và xác minh event mới | Đo M2/M3 chính xác hơn |
-| 7 | Kiểm lại tracking validation trên DebugView (I-10, đã sửa trong v1.0.1) | — | Nhập URL sai trên APK v1.0.1, xem DebugView có đúng 1 event `save_failed` | Xác nhận M1 không bị lệch |
+| 7 | Hoàn thiện minh chứng phụ I-10 và định danh APK | — | Lưu ảnh `entry` của `save_failed`, đối chiếu số lần nhấn với số event, kiểm tra commit/build APK | Tracking chính đã xác minh; không suy ra M1 lịch sử đã hết sai lệch |
 | 8 | Chưa kiểm thử Crashlytics chủ động (I-11) | Chưa tạo | Test trên build riêng | Xác minh khả năng thu lỗi |
 
 ## 5. Bảo trì
@@ -207,4 +219,5 @@ Mỗi mục phải có issue trên GitHub kèm hướng giải quyết.
 | Theo dõi crash | Kiểm tra Crashlytics (project `savecue-ec421`) hằng ngày trong thời gian đánh giá |
 | Backend | UptimeRobot gọi `/health` mỗi 5 phút, báo email khi sập. Render free: 750 giờ/tháng, đủ cho 1 service chạy liên tục. Workflow "Keep API awake" chỉ là dự phòng; tắt sau khi chấm điểm |
 | Quy trình phát hành | Merge PR vào `main` (CI: lint, typecheck, test) → `eas build --profile preview` từ `main` → đính APK vào GitHub Release của SaveCue-Android |
+| Quản lý phiên bản | Tăng version/versionCode phù hợp khi phát hành; ghi commit và EAS Build ID, tách phạm vi dữ liệu theo bản phát hành khi có thể. Không thay đổi dữ liệu lịch sử. |
 | Kênh nhận góp ý | ______ (landing page) |
