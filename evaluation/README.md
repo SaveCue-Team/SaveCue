@@ -18,7 +18,8 @@ evaluation/
 ├── monitoring.md                # số liệu Firebase + phân tích
 ├── firebase-custom-definitions.md # đăng ký tham số event trên Firebase (trước user test)
 ├── monitoring-evidence/         # ảnh dashboard, export số liệu
-└── improvements.md              # vấn đề → bằng chứng → sửa → kiểm lại
+├── improvements.md              # vấn đề → bằng chứng → sửa → kiểm lại
+└── backlog-25-12.md             # danh sách sửa lỗi/góp ý 25/12, phân công
 ```
 
 Mẫu báo lỗi: [.github/ISSUE_TEMPLATE/bug_report.md](../.github/ISSUE_TEMPLATE/bug_report.md)
