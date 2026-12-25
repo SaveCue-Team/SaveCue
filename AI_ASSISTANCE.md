@@ -67,7 +67,11 @@
 
 | Phần việc | Repo / PR | Mức | AI làm gì | Người làm gì |
 |---|---|---|---|---|
-| | | | | |
+| Chốt API contract `POST /metadata` và cấu trúc dữ liệu (`docs/decisions.md`) | SaveCue, `bb2dc7a` (PR #16) | L1 | Gợi ý phương án stateless proxy, mã lỗi HTTP và các rủi ro SSRF cần chặn | Đối chiếu yêu cầu local-first của app, chốt contract `200/400/422/429/504` với nhóm |
+| Hiện thực Backend Metadata Core (`api/src/app.ts`, `routes/`, `services/`, `config.ts`, `errors.ts`) | SaveCue, `bb2dc7a` (PR #16) | L2 | Viết nháp/sinh khung Fastify, Zod validation, LRU cache, semaphore giới hạn đồng thời, trích xuất oEmbed và HTML | Xác định kiến trúc phân lớp, đọc kiểm tra và chỉnh sửa luồng xử lý, chạy typecheck/build và xác minh response |
+| Lớp bảo mật SSRF và làm sạch dữ liệu (`api/src/security/ipGuard.ts`, `safeFetch.ts`, `sanitize.ts`) | SaveCue, `bb2dc7a` (PR #16) | L3 | Sinh phần lớn mã kiểm tra IP public (`ipaddr.js`), `safeDnsLookup`, kiểm soát redirect thủ công, giới hạn stream `</head>` và sanitize UTF-8 | Đặt yêu cầu bảo mật (chặn private IP, metadata cloud, `javascript:`), rà soát kết quả và kiểm chứng qua test |
+| Bộ unit/integration test Backend (`tests/api/`, 5 suite — 30 test ban đầu) | SaveCue, `bb2dc7a` (PR #16) | L3 | Sinh phần lớn test Vitest + Supertest và mock `fetchImpl` cho các luồng lỗi `400/422/429/504` | Chạy `vitest`, `typecheck:tests`, `npm audit --omit=dev` và kiểm tra độ phủ các kịch bản lỗi |
+| Thiết lập Github Actions CI (`.github/workflows/ci.yml`, `.gitignore`) | SaveCue, `bb2dc7a`, `29658d4` (PR #16) | L2 | Viết nháp workflow 3 job (`repo-hygiene`, `api-ci`, `app-ci`) và gợi ý cách truyền `outputs` giữa job | Phát hiện lỗi `hashFiles` ở job-level khi chạy CI thật, sửa sang `needs.repo-hygiene.outputs`, bổ sung regex chặn secret (`ios/`, `GoogleService-Info.plist`) và kiểm tra CI xanh |
 
 ### Nhắc nhở và monitoring
 
