@@ -77,7 +77,7 @@ Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy l�
 
 Kiểm ngày 24/12/2026 cho v1.0.0. Bổ sung cho v1.0.1 ngày 25/12/2026:
 
-- [ ] GitHub Release `v1.0.1` (tag trên `871abeb`, **không** đánh dấu pre-release để `/releases/latest` và QR trên poster trỏ tới) có file `SaveCue-v1.0.1.apk`, sha256 `f1e237ec…5269ec`
+- [x] GitHub Release [`v1.0.1`](https://github.com/SaveCue-Team/SaveCue-Android/releases/tag/v1.0.1) (tag trên `871abeb`, là bản Latest, không phải pre-release): `/releases/latest` trỏ tới v1.0.1; [SaveCue-v1.0.1.apk](https://github.com/SaveCue-Team/SaveCue-Android/releases/download/v1.0.1/SaveCue-v1.0.1.apk) tải ẩn danh được đủ 41.813.988 byte, sha256 `f1e237ec…5269ec` khớp file build (kiểm 25/12)
 - [ ] Cài v1.0.1 đè lên v1.0.0 trên máy thật, dữ liệu cũ còn nguyên (chứng chỉ ký đã khớp khi kiểm tĩnh)
 - [x] APK v1.0.1 dùng `https://savecue-metadata.onrender.com`, chế độ `api-only` (kiểm trong bundle)
 - [x] Backend `/health` 200 (0,96 s, 25/12 14:10)
