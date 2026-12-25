@@ -11,7 +11,7 @@
 | CI | Kiểm tra file cấm, lint, typecheck, test mỗi PR | GitHub Actions | Chặn lỗi và lộ bí mật trước khi merge |
 | Test API thủ công | 16 case trên local và server Render | curl | Kiểm contract, lỗi mạng, rate limit |
 | Kiểm tra monitoring | Event, tham số, lỗi, Crashlytics | Firebase DebugView, máy thật | Bảo đảm số liệu đánh giá là đúng |
-| User test | 5 người ngoài nhóm | Google Form (SUS + U1–U7) | Đề 4.2 |
+| User test | 7 người ngoài nhóm | Google Form (SUS + U1–U7) | Đề 4.2 |
 
 ## 2. Môi trường
 
@@ -48,7 +48,7 @@ Chạy ngày 24/12/2026 trên `main` của hai repo.
 | Đặt nhắc, nhận thông báo ngoài app, mở từ thông báo | Đạt | Monitoring MON-D |
 | Ghi nhận lỗi lưu (`save_failed`) | **Lỗi**, xem MON-BUG-01 | Monitoring MON-E |
 | Crashlytics | Chưa xác minh | Monitoring MON-F |
-| User test (lưu, alias/tag, tìm, đánh dấu, nhắc, mở từ thông báo, xóa) | 5 người tham gia và điền form; form không ghi tỉ lệ hoàn thành từng task. Lỗi phát hiện ghi ở bảng dưới | [user-testing/summary.md](user-testing/summary.md) |
+| User test (lưu, alias/tag, tìm, đánh dấu, nhắc, mở từ thông báo, xóa) | 7 người tham gia và điền form, SUS trung bình 63,9; form không ghi tỉ lệ hoàn thành từng task. Lỗi phát hiện ghi ở bảng dưới | [user-testing/summary.md](user-testing/summary.md) |
 
 Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy lại đầy đủ từng dòng trên bản v1.0.0. Các luồng chính được kiểm qua phiên monitoring và user test ở trên.
 
@@ -61,7 +61,7 @@ Bảng chi tiết trong [test-cases.md](test-cases.md) chưa được chạy l�
 | — | CI `npm audit` lỗi: `cheerio` kéo theo `parse5` có lỗ hổng DoS (GHSA-wp8c-jm64-5g84) | Cao | **Đã sửa**: thay bằng `htmlparser2`, audit 0 lỗ hổng | SaveCue #18 |
 | I-04 | Thông báo nhắc đến trễ khoảng 1 phút (thiếu quyền exact alarm) | Trung bình | Đã sửa, chờ kiểm lại trên máy | SaveCue-Android #11 |
 | MON-BUG-01 | Nhập URL sai ở màn hình Thêm không ghi event `save_failed`. Nguyên nhân: form kiểm tra URL rồi dừng (`AddBookmarkScreen.tsx`, `analyzeUrl`) trước khi gọi hàm lưu có tracking | Thấp | Mở | # |
-| UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (2/5 người) | Trung bình | Mở, ứng viên I-06 | # |
+| UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (3/7 người) | Trung bình | Mở, ứng viên I-06 | # |
 | UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Mở | # |
 | UT-05 | Trên một số máy chỉ nhận thông báo khi mở app | Trung bình | Mở (nghi do tối ưu pin của hãng máy) | # |
 | UT-06 | Tag có ký tự đặc biệt/emoji lưu được nhưng không hiện trên thẻ | Thấp | Mở | # |
