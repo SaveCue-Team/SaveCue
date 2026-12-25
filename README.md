@@ -34,6 +34,7 @@ SaveCue provides a centralized solution for managing saved content through Andro
 | Android APK (latest release) | [Latest release (APK)](https://github.com/SaveCue-Team/SaveCue-Android/releases/latest) ([all releases](https://github.com/SaveCue-Team/SaveCue-Android/releases)) |
 | Backend `/metadata` API | `https://savecue-metadata.onrender.com` (health check: [`/health`](https://savecue-metadata.onrender.com/health)) |
 | Landing page | [savecue-team.github.io/SaveCue-LandingPage](https://savecue-team.github.io/SaveCue-LandingPage/) |
+| Poster A0 | [SaveCue_Poster_A0_v2.pdf](https://drive.google.com/file/d/1jMYD-mBDtI4ppfXp1bddFdgL_cZwuenh/view?usp=sharing) |
 | Technical decisions | [docs/decisions.md](docs/decisions.md) |
 
 ## Backend Web Service (`api/`)

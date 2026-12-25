@@ -34,7 +34,7 @@
 | Ẩn log `/health` trên Render | SaveCue #22 | L3 | Viết bản sửa | Kiểm tra log Render sau deploy |
 | Cập nhật monitoring, improvements, số đo APK/API | SaveCue #23 | L2 | Đo, viết nháp | Thiết lập UptimeRobot, xác nhận số liệu |
 | Tổng hợp user test (SUS, U1–U7, vấn đề) | SaveCue #24 | L2 | Xuất CSV ẩn danh, tính điểm, viết nháp | Tổ chức buổi test, thu form, duyệt nhận định |
-| Báo cáo kiểm thử, file này | SaveCue (PR này) | L2 | Chạy lại test, kiểm bản phát hành, viết nháp | Điền máy test, duyệt |
+| Báo cáo kiểm thử, file này | SaveCue #25 | L2 | Chạy lại test, kiểm bản phát hành, viết nháp | Điền máy test, duyệt |
 | EAS Build, CI app, phát hành APK | SaveCue-Android #1, #5, #6 | L3 | Viết `eas.json`, `ci.yml`, `app.config.js`, sửa lint, dọn file mẫu | Đăng nhập EAS, chạy build, tải lên secret |
 | Gộp nhánh monitoring (giải quyết conflict) | SaveCue-Android #4 | L3 | Giải quyết conflict, chạy test | Review |
 | Giảm dung lượng APK 116 → 41,8 MB | SaveCue-Android #8 | L3 | Phân tích APK, cấu hình build | Cài thử APK |
@@ -42,7 +42,14 @@
 | Icon ứng dụng từ logo | SaveCue-Android #10 | L2 | Script sinh các cỡ icon từ SVG | **Thiết kế logo (L0)**, duyệt icon |
 | Nội dung thông báo theo bookmark, quyền exact alarm | SaveCue-Android #11 | L3 | Viết code và test | Đề xuất yêu cầu, test thông báo trên máy |
 | Đồng bộ README và proposals | SaveCue-Android #12 | L2 | Viết nháp | Duyệt |
-| Poster A0 | — | ______ | ______ | ______ |
+| Cập nhật user test lên 7 người, backlog sửa lỗi 25/12 | SaveCue #26, #28 | L2 | Tính lại SUS, đối chiếu góp ý với code, viết nháp backlog | Thu form, chốt mục sửa ngay và người phụ trách |
+| Không trả tiêu đề trang đăng nhập Facebook/Instagram; bỏ số lượt xem và "\| Facebook" khỏi tiêu đề | SaveCue #27, #29, #34 | L3 | Thử API production, viết bản sửa và test | Phát hiện lỗi từ ảnh chụp, kiểm lại trên production |
+| Sửa backlog A1–A9 (nút "+", trạng thái đã đọc, thông báo, onboarding, `save_failed`, tên tạm) | SaveCue-Android #14, #15 | L3 | Viết code, test tái hiện lỗi, ghi proposals | Tái hiện lỗi, test trên Samsung Android 13 |
+| Gộp B1–B5 với A9 (giải quyết conflict) | SaveCue-Android #16 | L3 | Giải quyết conflict, sửa test | Review, test trên máy |
+| Sửa góp ý test máy N1–N5 (lên lịch lại nhắc khi đổi alias, tên tạm "Bookmark Facebook 3", ẩn nút chưa dùng, ô thẻ trên bàn phím) | SaveCue-Android #18 | L3 | Viết code và test | Đưa góp ý, chọn cách đánh số, test trên máy |
+| Build và phát hành v1.0.1, v1.0.2; kiểm tĩnh APK | SaveCue-Android releases; SaveCue #30, #31, #36 | L2 | Chạy EAS build, kiểm bundle và chứng chỉ ký, viết nháp kết quả | Tạo GitHub Release, cài và test trên máy, chụp ảnh minh chứng |
+| Rà tài liệu monitoring, khai báo AI repo Android | SaveCue #32; SaveCue-Android #17 | L2 | Đối chiếu số liệu với code, viết nháp | Duyệt, chuyển góp ý cho người phụ trách |
+| Poster A0 ([PDF](https://drive.google.com/file/d/1jMYD-mBDtI4ppfXp1bddFdgL_cZwuenh/view?usp=sharing)) | — | L2 | Viết nháp nội dung chữ; kiểm tra 3 mã QR quét đúng link | Thiết kế bố cục và đồ họa trên Figma, chỉnh nội dung, chọn hình |
 
 ### Android core
 
