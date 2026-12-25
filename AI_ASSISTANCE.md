@@ -17,7 +17,7 @@
 | Công cụ | Ai dùng | Dùng cho |
 |---|---|---|
 | Claude Code (Claude Opus) | QA và đánh giá | Code backend, CI/build, sửa lỗi Android, tài liệu đánh giá, phân tích số liệu |
-| ______ | ______ | ______ |
+| ChatGPT | Nhắc nhở và monitoring | Thiết kế MVP, sinh code TypeScript/Jest, hướng dẫn Firebase, Expo/EAS, phân tích số liệu và soạn báo cáo |
 
 ## 3. Phần việc dùng AI
 
@@ -66,7 +66,15 @@
 
 | Phần việc | Repo / PR | Mức | AI làm gì | Người làm gì |
 |---|---|---|---|---|
-| | | | | |
+| Xác định phạm vi MVP Reminder và Monitoring | SaveCue-Android | L2 | Đề xuất roadmap, event schema, luồng xử lý và giới hạn | Chọn phạm vi theo benchmark, đối chiếu kiến trúc nhóm |
+| Firebase Analytics và Crashlytics | SaveCue-Android, `src/analytics/` | L3 | Sinh phần lớn code service, event types, helper tracking, wrapper metadata và mở nội dung | Tích hợp SDK, cấu hình Firebase, áp dụng code, chạy test và xác minh event trên thiết bị |
+| Local Reminder | SaveCue-Android, `src/reminder/`, PR #13 | L3 | Sinh phần lớn code quyền, lập lịch/hủy, service, xử lý notification response và tích hợp store/UI | Áp dụng code, xử lý tích hợp, chạy test, kiểm tra thông báo trên Android thật |
+| Unit test và integration test | SaveCue-Android, `__tests__/analytics/`, `__tests__/reminder/` | L3 | Sinh mock, test case và code kiểm thử | Chạy Jest, typecheck, lint; cung cấp log thực tế; kiểm tra lỗi và sửa theo kết quả |
+| Môi trường và phát hành | SaveCue-Android, `app.json`, `package.json` | L1 | Hướng dẫn xử lý dependency, Android SDK, Gradle, EAS và Git | Cấu hình máy, cài thư viện, chạy build, kiểm thử APK và commit |
+| Kiểm thử Monitoring và phân tích M1–M8 | SaveCue, `monitoring.md`, `monitoring-test-report.md` | L2 | Soạn quy trình, tính toán số liệu, diễn giải và viết nháp báo cáo | Thao tác trên app, thu ảnh DebugView/Analytics/Crashlytics, cung cấp số liệu và rà soát kết luận |
+| Cập nhật tài liệu cải tiến và khai báo AI | SaveCue, `improvements.md`, `AI_ASSISTANCE.md` | L2 | Soạn nội dung bổ sung từ bằng chứng và kết quả đã cung cấp | Xác nhận mức AI, trạng thái kiểm thử và duyệt trước khi commit |
+
+Các đoạn code đáng kể do AI sinh tập trung ở `src/analytics/`, `src/reminder/`, các test tương ứng và phần tích hợp vào API, store, root layout, HomeScreen. Mức L3 được khai báo cho các phần AI viết phần lớn, không đồng nghĩa toàn bộ dự án do AI thực hiện. Các PR chưa xác định số được tham chiếu theo đường dẫn mã nguồn; thành viên bổ sung liên kết PR/commit nếu cần.
 
 ## 4. Cách nhóm kiểm soát phần AI viết
 
@@ -81,3 +89,5 @@
 - AI có thể dùng API cũ của Expo/React Native; nhóm đối chiếu với tài liệu Expo SDK 58 và chạy build thật để kiểm.
 - AI không tự kiểm được hành vi trên máy thật (share intent, giờ thông báo); các phần này luôn được test tay.
 - Một số đề xuất của AI khác `docs/decisions.md`; nhóm ghi vào `proposals.md` và quyết định trước khi chuyển thành quyết định chính thức.
+
+- Trong phần Monitoring, AI bỏ sót bước đăng ký Custom Definitions trước khi thu dữ liệu. Nhóm phát hiện khi phân tích M2/M3; dữ liệu lịch sử không tự được phân loại hồi tố. Không suy diễn kết quả thiếu bằng chứng.
