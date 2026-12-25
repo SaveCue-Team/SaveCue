@@ -13,7 +13,7 @@
 
 ## 2. Danh sách vấn đề
 
-Từ I-06 trở đi: bổ sung phát hiện Monitoring; các vấn đề user test khác do nhóm tiếp tục cập nhật. Mã I-06–I-08 là đề xuất, cần đối chiếu nếu nhóm đã sử dụng các mã này.
+I-06 đến I-08: vấn đề từ user test (24/12) và QA, đã sửa trong v1.0.1. I-09 đến I-11: phát hiện từ Monitoring.
 
 | # | Vấn đề | Nguồn bằng chứng | Mức độ | Quyết định | Issue |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Từ I-06 trở đi: bổ sung phát hiện Monitoring; các vấn đề user te
 | I-07 | Thông báo luôn hiện "chưa xem" sau khi mở lại app; bấm thông báo hoặc xóa bookmark có lúc không phản ứng; thông báo của bookmark đã xóa vẫn còn | UT-04 (1/7), QA | Trung bình | Đã sửa trong v1.0.1 (SaveCue-Android #14), chờ kiểm trên máy | — |
 | I-08 | Bài Facebook/Instagram có tiêu đề sai ("Facebook", "Đăng nhập…", hoặc mã cuối URL) | Thử API production, ảnh chụp QA 25/12 | Thấp | Đã sửa: backend SaveCue #27, #29 (đã deploy); app SaveCue-Android #15 | — |
 | I-09 | Chưa đăng ký Custom Definitions trước khi thu dữ liệu | M2, M3; [ảnh cấu hình](monitoring-evidence/firebase-custom-definitions-before.webp) | Trung bình | Đề xuất cấu hình; chưa xác nhận hoàn tất | Chưa tạo |
-| I-10 | URL sai định dạng bị UI chặn nhưng không có event `save_failed` trong lượt test | MON-E; [ảnh validation](monitoring-evidence/E07a-error-monitoring.webp) | Trung bình | Chờ sửa và kiểm lại | Chưa tạo |
+| I-10 | URL sai định dạng bị UI chặn nhưng không có event `save_failed` trong lượt test | MON-E; [ảnh validation](monitoring-evidence/E07a-error-monitoring.webp) | Trung bình | Đã sửa trong v1.0.1 (backlog A7, SaveCue-Android #14), chờ kiểm DebugView | — |
 | I-11 | Chưa xác minh đường truyền báo cáo fatal/non-fatal | MON-F; [Crashlytics](monitoring-evidence/firebase-crashlytics.webp) | Trung bình | Pending kiểm thử chủ động | Chưa tạo |
 
 ## 3. Cải tiến đã thực hiện
@@ -45,7 +45,7 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 | **Thực hiện** | UptimeRobot (tài khoản nhóm), PR #22 (`e0c3e66`) |
 | **Cách kiểm lại** | Đo `/health` từ Việt Nam; xem uptime của UptimeRobot trong thời gian đánh giá |
 | **Kết quả sau khi sửa** | `/health` **0,33–0,51 s** (5 lần), `/metadata` YouTube 0,71 s; UptimeRobot Up 100%, 0 sự cố |
-| **Ảnh trước / sau** | `test-evidence/2026-12-23-apk-size-and-api-uptime.txt`; ảnh UptimeRobot: `monitoring-evidence/api-uptime-uptimerobot.png` (chụp sau user test) |
+| **Ảnh trước / sau** | `test-evidence/2026-12-23-apk-size-and-api-uptime.txt`; trạng thái UptimeRobot ghi trong log này (chưa có ảnh chụp) |
 | **Người phụ trách** | QA và đánh giá |
 
 ### I-02 — Rate limit và mã lỗi của `/metadata`
@@ -145,6 +145,7 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 | **Kết quả sau khi sửa** | Production 25/12: FB/IG trang đăng nhập → **422**, YouTube vẫn 200 ([log](test-evidence/2026-12-25-apk-v1.0.1-static-check.txt)). Bookmark lưu trước bản sửa giữ tên cũ. FB vẫn không ổn định: cùng một link lúc trả tiêu đề, lúc bắt đăng nhập (C9) |
 | **Ảnh trước / sau** | _(thẻ FB "1Bwxg9HByr" trước / sau)_ |
 | **Người phụ trách** | QA và đánh giá, Backend |
+
 ### I-09 — Bổ sung cấu hình phân tích tham số Analytics (đề xuất)
 
 - **Trước cải tiến:** 873 event, 19 người dùng (21–25/12), trong đó 61 `status_changed`, 81 `bookmark_search`, 4 `search_result_opened`. Danh sách phương diện tùy chỉnh trống; không phân loại được `entry` lịch sử hoặc tính thời gian tìm lại từ báo cáo hiện có.
@@ -153,13 +154,14 @@ Cải tiến từ kết quả user test: copy khung ở cuối mục này.
 - **Kết quả:** chưa xác nhận đã cấu hình hoặc có dữ liệu mới; không tính là cải tiến đã xác minh.
 - **Minh chứng:** [trước cấu hình](monitoring-evidence/firebase-custom-definitions-before.webp), [báo cáo sự kiện](monitoring-evidence/firebase-events-overview.webp).
 
-### I-10 — Bổ sung tracking lỗi validation (đề xuất)
+### I-10 — Bổ sung tracking lỗi validation
 
 - **Trước cải tiến:** nhập chuỗi sai định dạng, UI báo yêu cầu liên kết hợp lệ nhưng không quan sát được `save_failed` trong lượt kiểm thử. Báo cáo tổng hợp vẫn có 2 event `save_failed` từ các lượt khác; không kết luận event này hoàn toàn không hoạt động.
-- **Nguyên nhân nghi ngờ:** validation tại UI kết thúc luồng trước khi tới handler tracking lỗi; cần kiểm tra mã nguồn để xác nhận.
+- **Nguyên nhân (đã xác nhận trong code):** form kiểm tra URL ở `AddBookmarkScreen.tsx` rồi dừng, không tới hàm lưu có gọi `trackSaveFailure` (MON-BUG-01).
 - **Giải pháp:** ghi nhận `save_failed` với `entry` phù hợp và `reason=invalid_url` khi thao tác lưu bị từ chối, tránh ghi trùng hoặc ghi theo từng ký tự. Không gửi URL thô. URL đúng định dạng nhưng không truy cập được vẫn có thể lưu theo thiết kế local-first; lỗi metadata là sự kiện riêng.
 - **Kiểm lại:** nhập URL sai, nhấn lưu, xác minh UI từ chối và DebugView nhận đúng một event; kiểm tra lại luồng lưu hợp lệ.
-- **Kết quả:** chưa sửa/retest. M1 = 66/(66+2) = 97,06% chỉ là tỷ lệ trên các event đã ghi nhận, có thể cao hơn thực tế.
+- **Thực hiện:** backlog A7, SaveCue-Android PR #14: khi bấm Lưu với URL sai, gọi `trackSaveFailure(new InvalidUrlError(), entry)`; màn mở từ Chia sẻ truyền `entry="share"`. Có trong APK v1.0.1.
+- **Kết quả:** đã sửa trong code và có trong APK v1.0.1; **chưa kiểm lại trên DebugView**. Số liệu M1 = 66/(66+2) = 97,06% thu từ v1.0.0, nên vẫn có thể cao hơn thực tế.
 - **Minh chứng:** [UI validation](monitoring-evidence/E07a-error-monitoring.webp), [báo cáo event](monitoring-evidence/firebase-events-overview.webp).
 
 ### I-11 — Xác minh Crashlytics chủ động (đề xuất)
@@ -194,10 +196,9 @@ Mỗi mục phải có issue trên GitHub kèm hướng giải quyết.
 | 3 | TikTok không có thumbnail (N1) | # | Dùng ảnh mặc định theo nguồn | Chỉ ảnh hưởng hiển thị |
 | 4 | Đổi alias/tag sau khi đặt nhắc thì thông báo vẫn hiện tên cũ | # | Lên lịch lại thông báo khi sửa bookmark có `remindAt` | Ít gặp |
 | 5 | Trong sheet chia sẻ của YouTube, SaveCue chỉ hiện sau khi bấm "Khác/More" | # | Hướng dẫn trên landing page hoặc lần mở app đầu tiên | Do YouTube dùng sheet riêng, app không đổi được |
-
-| 6 | Thiếu Custom Definitions (I-06) | Chưa tạo | Cấu hình và xác minh event mới | Đo M2/M3 chính xác hơn |
-| 7 | Thiếu tracking validation (I-07) | Chưa tạo | Bổ sung event tại điểm từ chối lưu | Giảm sai lệch M1 |
-| 8 | Chưa kiểm thử Crashlytics chủ động (I-08) | Chưa tạo | Test trên build riêng | Xác minh khả năng thu lỗi |
+| 6 | Thiếu Custom Definitions (I-09) | Chưa tạo | Cấu hình và xác minh event mới | Đo M2/M3 chính xác hơn |
+| 7 | Kiểm lại tracking validation trên DebugView (I-10, đã sửa trong v1.0.1) | — | Nhập URL sai trên APK v1.0.1, xem DebugView có đúng 1 event `save_failed` | Xác nhận M1 không bị lệch |
+| 8 | Chưa kiểm thử Crashlytics chủ động (I-11) | Chưa tạo | Test trên build riêng | Xác minh khả năng thu lỗi |
 
 ## 5. Bảo trì
 
