@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLoginWallTitle } from '../../api/src/services/loginWall.js';
+import { cleanSocialTitle, isLoginWallTitle } from '../../api/src/services/loginWall.js';
 
 describe('isLoginWallTitle', () => {
   it.each([
@@ -35,5 +35,21 @@ describe('isLoginWallTitle', () => {
   it('ignores empty titles and bad URLs', () => {
     expect(isLoginWallTitle(null, 'https://www.facebook.com/x')).toBe(false);
     expect(isLoginWallTitle('Facebook', 'not a url')).toBe(false);
+  });
+});
+
+describe('cleanSocialTitle', () => {
+  const fb = 'https://www.facebook.com/facebook/videos/10153231379946729/';
+
+  it('drops the counters and the site name around a Facebook title', () => {
+    expect(cleanSocialTitle('64K lượt xem · 1,3K cảm xúc | How to share with just friends. | Facebook', fb)).toBe('How to share with just friends.');
+    expect(cleanSocialTitle('1.2M views · 30K reactions | Cooking tips | Facebook', fb)).toBe('Cooking tips');
+    expect(cleanSocialTitle('Mở đăng ký khóa học tiếng Nhật N4 | Facebook', fb)).toBe('Mở đăng ký khóa học tiếng Nhật N4');
+  });
+
+  it('returns no title when only counters are left, and leaves other sites alone', () => {
+    expect(cleanSocialTitle('12 lượt xem | Facebook', fb)).toBeNull();
+    expect(cleanSocialTitle('64K lượt xem · Bài viết | Facebook', 'https://vnexpress.net/a')).toBe('64K lượt xem · Bài viết | Facebook');
+    expect(cleanSocialTitle(null, fb)).toBeNull();
   });
 });
