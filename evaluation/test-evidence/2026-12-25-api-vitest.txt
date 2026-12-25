@@ -1,0 +1,9 @@
+# SaveCue @ dfb893a — 2026-12-25 14:09 — vitest run
+ ✓ tests/api/metadata.route.test.ts (9 tests) 538ms
+   ✓ SaveCueAPI routes > GET /health returns 200 { ok: true }  449ms
+
+ Test Files  7 passed (7)
+      Tests  55 passed (55)
+   Start at  14:09:52
+   Duration  3.49s (transform 752ms, setup 0ms, collect 4.31s, tests 606ms, environment 2ms, prepare 3.36s)
+

@@ -1,0 +1,37 @@
+# APK v1.0.1 — kiểm tra tĩnh và API production — 2026-12-25 14:10
+# Không cài trên máy thật/emulator trong lần kiểm này (máy QA không có Android SDK).
+
+## File
+EAS build d7df34b3-0f58-419e-8a5a-548206d29426, profile preview, SaveCue-Android main @ 871abeb
+size: 41813988 bytes
+sha256: f1e237ec9a26c3db60ed3126709460bc20eba8b2c58dd8cf080c10b43e5269ec
+app.config version: "version":"1.0.0"
+bundle header:  c6 1f bc 03 (Hermes bytecode)
+
+## Chứng chỉ ký (APK Signature Scheme v2)
+SaveCue-v1.0.1.apk blocks 7109871a,504b4453,42726577 certSHA256 BE61B8BEDA219DCDDD4A7B03EFF0C5281A5B1B1F0D58E316A5D6979E67CE582D
+v100.apk blocks 7109871a,504b4453,42726577 certSHA256 BE61B8BEDA219DCDDD4A7B03EFF0C5281A5B1B1F0D58E316A5D6979E67CE582D
+=> cùng chứng chỉ, cài đè lên v1.0.0 được
+
+## Cấu hình trong bundle (utf8)
+savecue-metadata.onrender.com: 1
+api-only: 1
+savecue.notifications.read: 1
+savecue.onboarding.notifications: 1
+
+## Chuỗi giao diện mới trong bundle (utf16, Hermes)
+Bật nhắc xem lại?                          utf16: YES
+Bật thông báo                              utf16: YES
+Để sau                                     utf16: YES
+Không xóa được bookmark                    utf16: YES
+Không tìm thấy nội dung                    utf16: YES
+Bookmark của thông báo này đã bị xóa.      utf16: YES
+Bộ lọc                                     utf16: YES
+Xóa bộ lọc                                 utf16: YES
+Loại nội dung                              utf16: YES
+
+## API production
+GET /health -> 200 (0.964231s)
+POST /metadata https://www.youtube.com/watch?v=dQw4w9WgXcQ -> 200
+POST /metadata https://www.facebook.com/share/v/1Bwxg9HByr/ -> 422
+POST /metadata https://www.instagram.com/p/C0000000000/ -> 422

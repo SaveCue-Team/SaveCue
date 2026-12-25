@@ -1,0 +1,12 @@
+# SaveCue-Android @ 871abeb — 2026-12-25 14:09 — npx jest --coverage
+=============================== Coverage summary ===============================
+Statements   : 68.26% ( 1435/2102 )
+Branches     : 61.33% ( 947/1544 )
+Functions    : 72.01% ( 453/629 )
+Lines        : 70.73% ( 1252/1770 )
+================================================================================
+Test Suites: 27 passed, 27 total
+Tests:       236 passed, 236 total
+Snapshots:   0 total
+Time:        14.221 s
+Ran all test suites.
