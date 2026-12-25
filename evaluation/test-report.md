@@ -17,8 +17,9 @@
 
 | | |
 |---|---|
-| APK | **v1.0.1**, EAS build `d7df34b3`, commit `871abeb`, 41,81 MB (bản sửa backlog A1–A9, B1–B5) |
-| APK trước | v1.0.0, EAS build `cd356b36`, commit `459cd55`, 41,75 MB (dùng cho user test 24/12) |
+| APK | **v1.0.2**, EAS build `3b326165`, commit `61d4fc3`, 41,81 MB (bản sửa N1–N5 sau test Samsung) |
+| APK trước | v1.0.1, EAS build `d7df34b3`, commit `871abeb`, 41,81 MB (bản sửa backlog A1–A9, B1–B5) |
+| APK đầu tiên | v1.0.0, EAS build `cd356b36`, commit `459cd55`, 41,75 MB (dùng cho user test 24/12) |
 | Backend | `https://savecue-metadata.onrender.com` (Render, Singapore) |
 | Máy test | Xiaomi 2211133C · Android 15 · API 35 · thiết bị vật lý, ADB |
 | Máy test 2 | Samsung · Android 13 · API 33 · thiết bị vật lý; kết quả do người kiểm thử xác nhận |
@@ -84,9 +85,25 @@ Kết quả do người kiểm thử xác nhận; không gán ảnh Xiaomi Andro
 | A1, A3, A4, A7 | PASS |
 | B1–B5 | PASS |
 | Thời điểm nhận nhắc | PASS theo phút — thông báo đến đúng 15:24 |
-| Alias trong thông báo | Không hiển thị alias trong lượt test; bản sửa cập nhật alias sau khi đặt nhắc là N1, đã sửa trong v1.0.2 (PR `fix/backlog-n1-n5`); chưa có kết quả retest v1.0.2 trong báo cáo |
+| Alias trong thông báo | Không hiển thị alias trong lượt test; bản sửa cập nhật alias sau khi đặt nhắc là N1, đã sửa trong v1.0.2 (PR `fix/backlog-n1-n5`); retest trên v1.0.2: PASS, xem mục dưới |
 
-Các mục A2, A5, A8 và A9 chưa được xác nhận đạt trên Samsung trong phiên này.
+A8: màn giới thiệu hiện sau khi cài đè. A9 chưa được kiểm riêng trên Samsung.
+
+### Kiểm thử v1.0.2 trên Samsung Android 13 (25/12/2026)
+
+Cài v1.0.2 đè lên v1.0.1, dữ liệu còn nguyên; Thông tin ứng dụng hiện "Phiên bản 1.0.2" ([ảnh](test-evidence/v1.0.2-samsung/S13-01-version-1.0.2.webp)). Kiểm tĩnh APK: [log](test-evidence/2026-12-25-apk-v1.0.2-static-check.txt). Máy hỏng nút nên không chụp được thông báo hệ thống; các mục không có ảnh là do người kiểm thử xác nhận.
+
+| Hạng mục | Kết quả | Ảnh |
+|---|---|---|
+| N1 — sửa alias sau khi đặt nhắc, thông báo hiện alias mới | PASS | — |
+| N2 — link không có tiêu đề hiện "Bookmark Facebook 3" | PASS | [ảnh](test-evidence/v1.0.2-samsung/S13-02-n2-placeholder-title.webp) |
+| N3 — ẩn mục chưa dùng được | PASS | — |
+| N4 — bỏ nhãn "Nhắc riêng" trên thẻ thông báo | PASS | — |
+| N5 — ô tạo thẻ hiện trên bàn phím | PASS | — |
+| A2 — tắt hẳn app rồi mở lại, thông báo vẫn "đã xem" | PASS | — |
+| A5 — xóa bookmark thì thông báo của nó mất | PASS | — |
+| A1 — thẻ cuối không bị nút "+" che | PASS | [ảnh](test-evidence/v1.0.2-samsung/S13-03-a1-last-card-visible.webp) |
+| B2 — xóa thẻ đang dùng có cảnh báo số bookmark | PASS | [danh sách](test-evidence/v1.0.2-samsung/S13-04-b2-tag-usage.webp), [hộp thoại](test-evidence/v1.0.2-samsung/S13-05-b2-delete-confirm.webp) |
 
 ### Lỗi phát hiện
 
@@ -98,7 +115,7 @@ Các mục A2, A5, A8 và A9 chưa được xác nhận đạt trên Samsung tro
 | I-04 | Thông báo nhắc đến trễ khoảng 1 phút (thiếu quyền exact alarm) | Trung bình | Đã sửa; retest PASS 3/3 theo phút | SaveCue-Android #11 |
 | MON-BUG-01 | Nhập URL sai ở màn hình Thêm không ghi event `save_failed`. Nguyên nhân: form kiểm tra URL rồi dừng (`AddBookmarkScreen.tsx`, `analyzeUrl`) trước khi gọi hàm lưu có tracking | Thấp | Đã sửa (A7); xác minh tracking chính và hồi quy, tiêu chí phụ chưa đủ minh chứng | SaveCue-Android #14 |
 | UT-01 | Nút "Thêm" nổi che nút trên thẻ cuối danh sách (3/7 người) | Trung bình | Đã sửa (A1, I-06); PASS trên Samsung Android 13 | SaveCue-Android #14 |
-| UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Đã sửa (A2, A3, A5; I-07); A3 PASS trên Samsung Android 13, A2/A5 chờ kiểm riêng | SaveCue-Android #14 |
+| UT-04 | Mở từ thông báo không tự đánh dấu đã xem; mở lại thông báo cũ báo "không tìm thấy nội dung" | Trung bình | Đã sửa (A2, A3, A5; I-07); A2, A3, A5 PASS trên Samsung Android 13 | SaveCue-Android #14 |
 | QA-A3 | Xóa bookmark ngay sau khi metadata về thì không có phản ứng: lần ghi bị từ chối "đang xử lý" và lỗi bị bỏ qua | Trung bình | Đã sửa (A3); test tái hiện được lỗi, retest PASS trên Samsung Android 13 | SaveCue-Android #14 |
 | QA-A9 | Bài FB lưu với tiêu đề là mã cuối URL, tiêu đề thật từ server bị bỏ qua | Thấp | Đã sửa (A9); bookmark cũ giữ tên cũ | SaveCue-Android #15 |
 | QA-A6 | FB/IG trả tiêu đề trang đăng nhập ("Facebook", "Đăng nhập hoặc đăng ký…") | Thấp | **Đã sửa, đã kiểm trên production** | SaveCue #27, #29 |
@@ -106,6 +123,12 @@ Các mục A2, A5, A8 và A9 chưa được xác nhận đạt trên Samsung tro
 | UT-06 | Tag có ký tự đặc biệt/emoji lưu được nhưng không hiện trên thẻ | Thấp | Mở | # |
 
 ## 4. Kiểm tra bản phát hành (đề 3.6)
+
+Bổ sung cho v1.0.2 ngày 25/12/2026:
+
+- [x] GitHub Release [`v1.0.2`](https://github.com/SaveCue-Team/SaveCue-Android/releases/tag/v1.0.2) (tag trên `61d4fc3`, bản Latest): [SaveCue-v1.0.2.apk](https://github.com/SaveCue-Team/SaveCue-Android/releases/download/v1.0.2/SaveCue-v1.0.2.apk) tải ẩn danh được, SHA-256 khớp file build EAS `3b326165`
+- [x] `versionName` 1.0.2, cùng chứng chỉ ký với v1.0.0/v1.0.1; cài đè v1.0.1 trên Samsung Android 13 giữ dữ liệu
+- [x] APK dùng `https://savecue-metadata.onrender.com`, chế độ `api-only` ([log](test-evidence/2026-12-25-apk-v1.0.2-static-check.txt))
 
 Kiểm ngày 24/12/2026 cho v1.0.0. Bổ sung cho v1.0.1 ngày 25/12/2026:
 
@@ -130,10 +153,10 @@ v1.0.0:
 
 | Giới hạn | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
-| Facebook/Instagram thường bắt đăng nhập với máy chủ; cùng một link lúc trả tiêu đề, lúc không | Bài FB/IG hay chỉ có tên tạm; người dùng nên đặt alias | C9: Meta oEmbed hoặc lấy tiêu đề từ nội dung chia sẻ |
+| Facebook/Instagram thường bắt đăng nhập với máy chủ; cùng một link lúc trả tiêu đề, lúc không. Facebook chặn IP của Render: cùng link chạy server trên máy cá nhân thì trả tiêu đề thật | Bài FB/IG hay chỉ có tên tạm "Bookmark Facebook n" (N2); người dùng nên đặt alias. Khi lấy được, tiêu đề đã bỏ số lượt xem và "\| Facebook" (SaveCue #34) | C9: Meta oEmbed hoặc lấy tiêu đề từ nội dung chia sẻ |
 | Một số trang chặn IP máy chủ (VnExpress, Spiderum) | Không tự lấy được tiêu đề/ảnh; bookmark vẫn lưu được | Người dùng đặt alias; bản sau có thể cho app tự đọc tiêu đề khi server thất bại |
 | TikTok không trả thumbnail | Thẻ TikTok không có ảnh | Hiển thị ảnh thay thế theo nguồn |
 | Render gói free ngủ sau 15 phút không có request | Lần gọi đầu chậm, có thể quá timeout 10 s của app | UptimeRobot gọi `/health` mỗi 5 phút (I-01) |
 | Màn hình mới có ít test (form Thêm, thẻ, bộ lọc) | Lỗi giao diện chủ yếu phát hiện khi test tay | Thêm test cho màn hình chính ở bản sau |
-| APK v1.0.1 hiện phiên bản `1.0.0` trong app (`app.json` chưa đổi) | Khó phân biệt build trong Analytics/Crashlytics và truy vết retest; tên release và file là v1.0.1 | Đổi `version` trong `app.json` ở lần phát hành sau |
+| APK v1.0.1 hiện phiên bản `1.0.0` trong app (`app.json` chưa đổi); `versionCode` vẫn là 1 ở cả ba bản vì profile `preview` không tự tăng | Khó phân biệt v1.0.0 và v1.0.1 trong Analytics/Crashlytics | Đã đổi `version` thành 1.0.2 từ v1.0.2; bật `autoIncrement` cho profile `preview` ở bản sau |
 | Crashlytics chưa được xác minh nhận lỗi thật | Chưa chứng minh được phần theo dõi crash | Kiểm thử non-fatal trên bản build riêng |
