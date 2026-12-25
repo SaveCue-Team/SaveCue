@@ -6,10 +6,11 @@
  */
 const LOGIN_WALL_HOSTS = ['facebook.com', 'fb.com', 'fb.watch', 'instagram.com'];
 
+// Anchored to the start: real post titles can contain "đăng ký" or "login" in the middle.
 const LOGIN_WALL_TITLES = [
   /^(facebook|instagram)$/i,
-  /đăng nhập|đăng ký/i,
-  /\blog ?in\b|\bsign ?up\b/i,
+  /^đăng nhập\b/i,
+  /^(log ?in|sign ?up)\b/i,
 ];
 
 function hostOf(url: string): string | null {

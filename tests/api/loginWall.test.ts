@@ -12,6 +12,11 @@ describe('isLoginWallTitle', () => {
     expect(isLoginWallTitle(title, url)).toBe(true);
   });
 
+  it('keeps real posts that mention registration or login', () => {
+    expect(isLoginWallTitle('Mở đăng ký khóa học tiếng Nhật N4 | Facebook', 'https://www.facebook.com/groups/1/posts/2')).toBe(false);
+    expect(isLoginWallTitle('Cách bảo mật khi log in trên máy lạ | Facebook', 'https://www.facebook.com/groups/1/posts/3')).toBe(false);
+  });
+
   it('keeps real Facebook titles', () => {
     expect(
       isLoginWallTitle(
