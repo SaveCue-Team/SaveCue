@@ -1,6 +1,7 @@
 import { Parser } from 'htmlparser2';
 import type { Dispatcher, RequestInit, Response } from 'undici';
 import { ExtractionFailedError } from '../errors.js';
+import { isLoginWallTitle } from './loginWall.js';
 import { readBoundedBody, safeFetch } from '../security/safeFetch.js';
 import { sanitizeThumbnailUrl, sanitizeTitle } from '../security/sanitize.js';
 
@@ -145,7 +146,9 @@ export async function extractViaHtml(
     throw new ExtractionFailedError('Target page returned empty body');
   }
 
-  const { title, thumbnailUrl } = parseHtmlMetadata(html, finalUrl);
+  const parsed = parseHtmlMetadata(html, finalUrl);
+  const title = isLoginWallTitle(parsed.title, finalUrl) ? null : parsed.title;
+  const { thumbnailUrl } = parsed;
   if (!title && !thumbnailUrl) {
     throw new ExtractionFailedError('No metadata found in target page');
   }
